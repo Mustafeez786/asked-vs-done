@@ -1,30 +1,26 @@
 # asked-vs-done
 
-**Your agents say done. This checks whether it happened.**
-
-**Install this before the first task of any project.** Whatever you build with AI, "done" is a sentence and not a fact, and a stronger model does not change that. Somebody has to look. Here plain code does the looking.
-
-## See it on your own work first
-
-```bash
-npx --yes github:Mustafeez786/asked-vs-done scan
-```
-
-It reads your Claude Code history on your own computer, sends nothing and changes nothing, and counts:
-
-- how often the agent changed files and said it was done
-- how many of those had no command, test or look after the last change
-- how often you had to say it again
-
-## Then use it. One command, for any AI
-
-In your project folder:
+**How often does your AI say "done" when nobody looked?** Find out in ten seconds:
 
 ```bash
 npx --yes github:Mustafeez786/asked-vs-done
 ```
 
-The first time it sets itself up. After that the same command shows what is really done. Talk to your AI as you always do: it finds the instructions, writes down what you ask for and adds a way to see it.
+![Example result](docs/result.svg)
+
+It reads your Claude Code or Codex history on your own computer. It sends nothing and changes nothing. The last lines hold numbers only, so you can show them to others.
+
+"Done" is a sentence and not a fact, and a stronger model does not change that. Somebody has to look.
+
+## Make it look every time
+
+In your project folder, before the first task:
+
+```bash
+npx --yes github:Mustafeez786/asked-vs-done init
+```
+
+Then talk to your AI as you always do. It finds the instructions, asks where you want to go, writes down what you ask for and adds a way to see it. After `init`, the first command shows what is really done in this project.
 
 Now every thing you ask for has a check. An item closes only when the check sees the result, and it opens again when the result stops being there. An agent's report never closes anything.
 
@@ -62,11 +58,11 @@ The looking is done by plain code on your computer, not by a model. No command h
 
 It is tied to no AI. The instructions are plain text in the places coding agents already look (`AGENTS.md`, `CLAUDE.md`, `.agents/skills`, and `GEMINI.md` or Copilot instructions if you have them), and the commands are ordinary terminal commands. A new agent that can read a file and run a command can use it on its first day.
 
-- **Coding agents** such as Claude Code, Codex, Cursor or Gemini CLI: the one command above.
+- **Coding agents** such as Claude Code, Codex, Cursor or Gemini CLI: the commands above.
 - **A chat without a terminal**, such as ChatGPT: paste [CHAT.md](CHAT.md) into the project's instructions.
 - **No AI at all**: it is a command line tool.
 
-So far it has been tried with Claude Code only. If something is off with your agent, open an issue with its name. `scan` reads Claude Code history; other histories are the most wanted contribution.
+So far it has been tried with Claude Code. Reading Codex history is new and tested only on made-up files. If something is off with your agent, open an issue with its name. Other AI histories are the most wanted contribution.
 
 Claude Code users can also take it as a plugin, which shows open asks at the start of each session:
 
@@ -94,6 +90,7 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 | Skill | For |
 |---|---|
+| `know-the-destination` | your final goal, its number and what moves it, before any task |
 | `start-a-project` | the eight things to settle before the first task |
 | `asked-vs-done` | recording asks, choosing checks that can fail, auditing old asks |
 | `follow-the-intention` | reading a rough prompt for its aim and doing the better version |
@@ -117,7 +114,7 @@ If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.
 ## What it runs, reads and sends
 
 - **Runs** only when you or your agent call it. As a Claude Code plugin it also runs once at the start of a session, to show open asks from `.asked/asks.json` in your project.
-- **Reads** the ledger and the files your checks name. `scan` reads your Claude Code history folder, only when you run it.
+- **Reads** the ledger and the files your checks name. `scan`, which is also what runs with no command before `init`, reads your Claude Code and Codex history folders.
 - **Writes** in your project only: the ledger, and at the first set-up the instruction and skill files listed above.
 - **Sends** nothing. No account, no tracking. The only web addresses it opens are the ones you put in a `url:` check. A `cmd:` check runs the command you wrote.
 

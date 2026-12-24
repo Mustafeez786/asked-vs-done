@@ -82,6 +82,7 @@ async function run(a) {
 const BLOCK = `<!-- asked-vs-done -->
 ## Asked vs done
 - When the user asks for something to exist or to keep happening, record it: \`npx --yes github:Mustafeez786/asked-vs-done ask "<their words>" --check "<how to see it>"\`.
+- Know the user's final goal (skill know-the-destination) and say which part of it a task moves.
 - The user's words may be rough. Work out the aim, say your reading in one line, then do the best version of it. Ask first only if a wrong guess is costly or cannot be undone.
 - Before starting, pick the best tool: what exists, then plain code, then an official connector or API, then a trusted plugin. Browser only if none of these can do it. Tell the user about a better way they may not know, and once per project use the what-am-i-missing skill.
 - Never tell the user it is done from memory or from another agent's report. Run \`npx --yes github:Mustafeez786/asked-vs-done check\` and quote what it saw.
@@ -116,6 +117,22 @@ export function scanText(raw) {
   close(); return r;
 }
 
+// Codex keeps another format (~/.codex/sessions/**/rollout-*.jsonl). Turned into the same shape, so one counter serves both.
+export function fromCodex(raw) {
+  const out = [];
+  for (const l of raw.split("\n")) {
+    let d; try { d = JSON.parse(l); } catch { continue; } const p = d.payload || {}, at = d.timestamp;
+    const ai = (c) => out.push({ type: "assistant", message: { content: [c] } });
+    if (d.type === "event_msg" && p.type === "user_message") out.push({ type: "user", timestamp: at, message: { content: p.message || "" } });
+    else if (d.type === "response_item" && p.type === "message" && p.role === "assistant") ai({ type: "text", text: (p.content || []).map((c) => c.text || "").join("\n") });
+    else if (d.type === "response_item" && /_call$/.test(p.type || "")) ai({ type: "tool_use", name: /apply_patch|\*\*\* Begin Patch/.test(`${p.name} ${p.arguments || ""} ${p.input || ""} ${JSON.stringify(p.action || "")}`) ? "Edit" : "Bash" });
+  }
+  return out.map((x) => JSON.stringify(x)).join("\n");
+}
+// The part people may show to others: numbers only, nothing from the project.
+export const card = (s, d) => { const bad = Math.round((100 * s.blind) / s.claims), n = Math.round(bad / 10);
+  return `My AI said "done" ${s.claims} times in ${d} days.\n${s.blind} times nobody had looked (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx github:Mustafeez786/asked-vs-done`; };
+
 // The daily look costs no AI credit: it is plain code on a free runner.
 const CI = `name: asked-vs-done
 on:
@@ -132,27 +149,33 @@ jobs:
       - run: npx --yes github:Mustafeez786/asked-vs-done check
 `;
 
+const RUN = "npx --yes github:Mustafeez786/asked-vs-done";
 const CMD = {
   scan({ opt }) {
-    const at = typeof opt.dir === "string" ? opt.dir : join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects");
-    if (!existsSync(at)) die(`No Claude Code history at ${at}. Point to it with --dir <folder>`);
-    const since = Date.now() - Number(opt.days || 30) * 864e5, sum = { sessions: 0, turns: 0, claims: 0, blind: 0, again: 0, examples: [] };
-    for (const e of readdirSync(at, { recursive: true, withFileTypes: true })) {
-      const f = join(e.parentPath || e.path, e.name); if (!e.isFile() || !f.endsWith(".jsonl") || /[\\/]subagents[\\/]/.test(f) || statSync(f).mtimeMs < since || statSync(f).size > 4e8) continue;
-      const r = scanText(readFileSync(f, "utf8")); if (!r.turns) continue;
-      sum.sessions++; for (const k of ["turns", "claims", "blind", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
+    const d = Number(opt.days || 30), since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, claims: 0, blind: 0, again: 0, tools: [], examples: [] };
+    const at = typeof opt.dir === "string" ? [["your AI", opt.dir]] : [["Claude Code", join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects")], ["Codex", join(process.env.CODEX_HOME || join(homedir(), ".codex"), "sessions")]];
+    for (const [tool, dir] of at) if (existsSync(dir)) for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      const f = join(e.parentPath || e.path, e.name); if (!e.isFile() || !f.endsWith(".jsonl") || /[\\/]subagents[\\/]/.test(f)) continue;
+      const st = statSync(f); if (st.mtimeMs < since || st.size > 4e8) continue;
+      const raw = readFileSync(f, "utf8"), r = scanText(/"type":\s*"session_meta"/.test(raw.slice(0, 3000)) ? fromCodex(raw) : raw); if (!r.turns) continue;
+      sum.sessions++; if (!sum.tools.includes(tool)) sum.tools.push(tool); for (const k of ["turns", "claims", "blind", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
     }
     if (opt.json) return console.log(JSON.stringify(sum, null, 2));
-    if (!sum.turns) return console.log(`No sessions in the last ${opt.days || 30} days at ${at}`);
-    console.log(`Your last ${opt.days || 30} days with Claude Code (read on this computer, nothing sent)
+    const next = `Make it look every time, in this project:  ${RUN} init`;
+    if (!sum.claims) return console.log(`${sum.turns ? `${sum.turns} requests in the last ${d} days, and no "done" after a change that this can read.` : `No Claude Code or Codex history from the last ${d} days on this computer. Another place: scan --dir <folder>`}\n\nIt still works for any AI. ${next}`);
+    const bad = Math.round((100 * sum.blind) / sum.claims);
+    console.log(`Your AI said "done" ${sum.claims} times in the last ${d} days.
+${sum.blind ? `${sum.blind} times nobody had looked: no command, no test, no look after the last change (${bad}%).` : "Each time something was run or looked at after the last change."}
+${sum.again ? `${sum.again} times you had to say it again, or say it was not done.\n` : ""}${sum.examples.length ? "\nIn its own words:\n" + sum.examples.sort((x, y) => String(y.at).localeCompare(x.at)).slice(0, 3).map((x) => `  ${String(x.at).slice(0, 10)}  "...${x.said}..."`).join("\n") + "\n" : ""}
+${sum.sessions} session${sum.sessions === 1 ? "" : "s"} of ${sum.tools.join(" and ")}, read on this computer. Nothing was sent or changed.
+Not looked is not the same as wrong. English phrases only.
 
-  ${String(sum.sessions).padStart(5)}  sessions, ${sum.turns} requests from you
-  ${String(sum.claims).padStart(5)}  times it changed files and said it was done
-  ${String(sum.blind).padStart(5)}  of those with no command, test or look after the last change${sum.claims ? ` (${Math.round((100 * sum.blind) / sum.claims)}%)` : ""}
-  ${String(sum.again).padStart(5)}  times you had to say it again, or say it was not done
-${sum.examples.length ? "\nLatest, said without looking:\n" + sum.examples.sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 3).map((x) => `  ${String(x.at).slice(0, 10)}  "...${x.said}..."`).join("\n") + "\n" : ""}
-Not looking is not the same as wrong. These are the ones nobody checked. English phrases only.
-Next: npx --yes github:Mustafeez786/asked-vs-done init`);
+${next}
+
+To show others (numbers only):
+------------------------------
+${card(sum, d)}
+------------------------------`);
   },
   init({ opt }) { // every agent that reads project instructions or skills finds them, whoever made it
     save(load()); const put = (x, t) => { mkdirSync(dirname(join(ROOT, x)), { recursive: true }); writeFileSync(join(ROOT, x), t); };
@@ -195,7 +218,7 @@ Next: npx --yes github:Mustafeez786/asked-vs-done init`);
   help() {
     console.log(`asked-vs-done: what you asked for, closed only by proof
 
-  asked-vs-done                             first time: set up. After that: look at everything
+  asked-vs-done                             scan; in a project that is set up: look at everything
   avd scan [--days 30]                      your own history: how often was "done" said without looking
   avd init                                  list, instructions and skills in this project  (--ci: a daily look on GitHub)
   avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05)
@@ -211,6 +234,6 @@ Checks
   },
 };
 if (process.argv[1] && resolve(process.argv[1]).replace(/\\/g, "/").match(/(avd|asked-vs-done)(\.js)?$/)) {
-  const [c = existsSync(join(ROOT, ".asked")) ? "check" : "init", ...rest] = process.argv.slice(2); // no command: set up once, after that look
+  const [c = existsSync(join(ROOT, ".asked")) ? "check" : "scan", ...rest] = process.argv.slice(2); // no command: read only until the user says init
   await (Object.hasOwn(CMD, c) ? CMD[c] : CMD.help)(args(rest));
 }

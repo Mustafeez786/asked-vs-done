@@ -7,7 +7,7 @@ description: Required first step before the first task of any project that AI ag
 
 Do this before any other work. If the user asks for a feature on day one, do these first; they take one short conversation. Do them in order. Skipping one costs days later.
 
-1. **One sentence for success, with a number the outside world controls.** Users who came back, questions answered without help, orders, page speed, bugs reported. Pages written, tasks closed and agents running are not results.
+1. **The destination, with a number the outside world controls.** Use the `know-the-destination` skill. Users who came back, questions answered without help, orders, page speed, bugs reported. Pages written, tasks closed and agents running are not results.
 2. **Start the ledger.** Create `ASKED.md` (see the `asked-vs-done` skill). Every ask from now on goes in with a check.
 3. **One place per thing.** Decide where files, decisions and facts live, and write the address in the project's instructions. If a fact can be in two places, someone will read the wrong one.
 4. **Know what you were told.** Create the four-list file from the `never-ask-twice` skill for each topic.

@@ -1,10 +1,12 @@
 {
   "name": "asked-vs-done",
-  "version": "0.2.0",
-  "description": "Keeps a list of everything you asked your AI for and ticks a line only after looking at the result. Eleven skills for any project: understand rough prompts, find missing tools, use the browser last, spend fewer tokens.",
+  "version": "0.3.0",
+  "description": "Your AI says done. This makes it look first. It learns your final goal, keeps everything you asked for in one list, and ticks a line only after seeing the result. Twelve skills for any project.",
   "author": { "name": "Mustafeez Alam" },
   "homepage": "https://github.com/Mustafeez786/asked-vs-done",
   "repository": "https://github.com/Mustafeez786/asked-vs-done",
   "license": "MIT",
+  "supportUrl": "https://github.com/Mustafeez786/asked-vs-done/issues",
+  "documentationUrl": "https://github.com/Mustafeez786/asked-vs-done#readme",
   "keywords": ["verification", "project-setup", "productivity", "ai-agents"]
 }

@@ -8,6 +8,7 @@ Use it before the first task of any project: an app, a website, videos, a shop, 
 
 ## Skills
 
+- **know-the-destination**: your final goal, its number and what moves it, before any task
 - **start-a-project**: eight things to settle before the first task
 - **asked-vs-done**: the list of asks, checks that can really fail, and an audit of old asks
 - **follow-the-intention**: reads a rough or dictated prompt for its aim and does the better version
