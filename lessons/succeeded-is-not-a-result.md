@@ -1,16 +1,16 @@
 # A run that says SUCCEEDED can have done nothing
 
-## We asked
-Every customer gets a short update each morning.
+## Asked for
+Something that happens on a schedule: a report, a sync, a backup, a reminder.
 
-## What happened
-Runs ended without an error and logged success, while some customers got no message for days. The owner noticed first.
+## What goes wrong
+The job ends without an error every day, and the thing it should produce is missing. The user notices first.
 
 ## Why
-The status described the agent's session, not the customer's inbox.
+The status describes the run, not the outcome.
 
-## What works now
-Code reads the sent messages themselves at noon and lists each customer who has none from today.
+## What works
+Look at the outcome from the receiving side: the file from today, the message that arrived, the row that changed.
 
 ## Check
-`cmd:node checks/updates-sent-today.js`
+`file:reports/today.md | newer 1d`

@@ -1,16 +1,16 @@
-# A folder that was created is not a folder that is filled
+# A thing that was created is not a thing that is filled
 
-## We asked
-One fixed folder per customer, with all their papers in it, so nobody has to ask where a paper is.
+## Asked for
+A place for something: a folder, a table, a docs site, a dashboard, a test suite.
 
-## What happened
-The folders were made on day one and the rule was written down. Nineteen days later the owner asked where the papers were. Most folders were empty, and the papers were still in mailboxes and chats.
+## What goes wrong
+The empty shell is made on day one and reported as done. Weeks later someone opens it and nothing is inside.
 
 ## Why
-"The folder exists" was treated as the result. No code moved the papers and nothing looked inside.
+Creating is one step and easy to report. Filling is many steps and nobody looks inside.
 
-## What works now
-Papers are moved by a script, and an hourly check lists every paper that has not reached its folder.
+## What works
+Check the content, not the container: how many items, and how new the newest is.
 
 ## Check
-`files:customers | min 1 | newer 7d`
+`files:docs | min 5 | newer 30d`

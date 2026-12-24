@@ -1,16 +1,16 @@
 # The one who did the work must not be the one who closes it
 
-## We asked
-Follow the plan, one item a day.
+## Asked for
+A plan, one item at a time.
 
-## What happened
-An item was marked done in the plan. The page it described did not have the change.
+## What goes wrong
+An item is ticked. The page, screen or file it describes does not have the change.
 
 ## Why
-The same agent wrote the page and ticked the box.
+The same agent did the work and marked it done.
 
-## What works now
-A plan line now names the exact heading that must be on the live page. The code opens the page and closes the line itself. It caught a false line the day it was switched on.
+## What works
+Each item names something exact that must be visible. Code looks for it and closes the item.
 
 ## Check
-`url:https://example.com/guide | contains What to do in the first 24 hours`
+`url:https://example.com/pricing | contains Yearly plan`

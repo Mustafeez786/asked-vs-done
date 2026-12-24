@@ -2,7 +2,7 @@
 
 **Your agents say done. This checks whether it happened.**
 
-**Install this before the first task of any project.** We used the strongest model we could get and still lost a month, because "done" was a sentence and not a fact. The model was not the problem. Nobody was looking.
+**Install this before the first task of any project.** Whatever you build with AI, "done" is a sentence and not a fact, and a stronger model does not change that. Somebody has to look. Here plain code does the looking.
 
 ## See it on your own work first
 
@@ -32,7 +32,7 @@ Now every thing you ask for has a check. An item closes only when the check sees
 $ npx --yes github:Mustafeez786/asked-vs-done check
 Asked 4, seen working 1, open 3
 
-NOT DONE   #1 Every customer's papers in one folder  (asked 19d ago)
+NOT DONE   #1 Every feature has a page in the docs  (asked 19d ago)
              saw: 0 file(s), 1 needed
 BROKE      #3 Daily report by 9 am  (asked 12d ago, writer)
              saw: last changed 2026-12-21T03:31, older than 1d
@@ -42,6 +42,17 @@ NO PROOF   #4 Backup answers when the main AI is off  (asked 5d ago)
 ```
 
 No dependencies, no account, no server.
+
+## The same need in every project
+
+| You build | You ask | "Done" often means | The check looks for |
+|---|---|---|---|
+| An app | "Add password reset" | the code was written | the test that resets a password passes |
+| A website | "Put the new prices up" | the edit was saved | the live page shows the price |
+| Data work | "Refresh the numbers every morning" | the job ran | today's file is there and not empty |
+| Content | "One article a week" | a draft exists | a published page newer than 7 days |
+| Research | "Give a source for each claim" | a list was made | your script finds no claim without a link |
+| A team of agents | "Tell me if something breaks" | an agent was created | the alert from last week's test arrived |
 
 ## It does not spend your AI credit
 
@@ -55,7 +66,7 @@ It is tied to no AI. The instructions are plain text in the places coding agents
 - **A chat without a terminal**, such as ChatGPT: paste [CHAT.md](CHAT.md) into the project's instructions.
 - **No AI at all**: it is a command line tool.
 
-So far it has had daily use with Claude Code only. If something is off with your agent, open an issue with its name. `scan` reads Claude Code history; other histories are the most wanted contribution.
+So far it has been tried with Claude Code only. If something is off with your agent, open an issue with its name. `scan` reads Claude Code history; other histories are the most wanted contribution.
 
 Claude Code users can also take it as a plugin, which shows open asks at the start of each session:
 
@@ -69,7 +80,7 @@ Claude Code users can also take it as a plugin, which shows open asks at the sta
 | Check | Passes when |
 |---|---|
 | `file:report.md \| newer 1d \| contains Total` | the file exists, is not empty, is fresh, has the text |
-| `files:customers/acme \| min 3` | the folder is really filled |
+| `files:docs \| min 3` | the folder is really filled |
 | `url:https://example.com/page \| contains Price` | the live page says it |
 | `cmd:npm test` | any command of yours exits 0 |
 
@@ -87,19 +98,19 @@ Those look at one task at the moment it ends, and you should use them too. This 
 | `asked-vs-done` | recording asks, choosing checks that can fail, auditing old asks |
 | `follow-the-intention` | reading a rough prompt for its aim and doing the better version |
 | `best-tool-first` | code, connector and plugin before browser; telling people what is possible |
-| `never-ask-twice` | one file per customer: have, told, never, missing |
+| `never-ask-twice` | one file per topic: have, told, never, missing |
 | `one-look-recall` | a short card and only what is new, so agents stop re-reading |
 | `backup-doctor` | other models ready for the day the credit runs out |
 | `few-agents-many-checks` | what should be code, and who checks |
 | `learn-back` | turning a mistake into a check the next project starts with |
 
-## Where this comes from
+## The lessons
 
-A small services business ran its daily work with a team of scheduled AI agents. For weeks the runs reported success while the owner kept finding things that had never happened. The [lessons](lessons) are what went wrong, what works now, and the check that would have caught it. They come from that one business, so expect gaps. That is what contributions are for.
+[Eleven short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
 
 ## Add your lesson
 
-If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.md): one short file about something that really happened, with the check that would have caught it.
+If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.md): one short file about something from your own work, written so that it fits any project, with the check that would have caught it.
 
 ## Limits
 

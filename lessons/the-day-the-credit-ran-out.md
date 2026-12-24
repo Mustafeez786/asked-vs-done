@@ -1,16 +1,16 @@
 # Build the backup before the limit is hit
 
-## We asked
-Work must continue when the main AI is out of credit.
+## Asked for
+Work goes on when the main AI is out of credit or down.
 
-## What happened
-The limit was reached and everything stopped, including replies to people who were waiting.
+## What goes wrong
+The limit is reached and everything stops, because all knowledge is inside one product.
 
 ## Why
-All knowledge was inside one product, and no other model could read it.
+No other model can read what the first one knew.
 
-## What works now
-The board and rules live in a database. A chain of free models answers and drafts from it, cannot send to outsiders on its own except in open conversations, and logs what it did.
+## What works
+Facts and rules live in plain files or a database. Another model can read them, drafts only, and logs what it did.
 
 ## Check
 `file:backup-drill.md | newer 31d`

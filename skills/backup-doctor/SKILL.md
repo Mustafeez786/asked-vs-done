@@ -5,9 +5,9 @@ description: Keep work going when the main AI's credit, limit or service runs ou
 
 # Backup doctor
 
-One provider means one point of failure. When our limit ran out, everything stopped, including replies to people who were waiting. A second doctor needs three things ready in advance.
+One provider means one point of failure. When the limit is reached, everything stops. A backup needs three things ready in advance.
 
-**1. The same facts.** Keep the board, the case files and the rules in a database or files that any model can be given. If the knowledge lives only in one product's chat history, no backup can help.
+**1. The same facts.** Keep the tasks, the decisions and the rules in a database or files that any model can be given. If the knowledge lives only in one product's chat history, no backup can help.
 
 **2. A chain, not a choice.** Try providers in order and take the first good answer. Read the model names from each provider's live list, because names change and a fixed name fails without a sound. Treat an empty answer as a failure.
 
@@ -20,6 +20,6 @@ One provider means one point of failure. When our limit ran out, everything stop
 | Sorting, short summaries, first drafts | a small or free model |
 | A decision that is hard to undo, or anything for an outsider | your strongest model |
 
-Before sending customer data to a free tier, read whether it may keep prompts, and remove names and numbers if it may.
+Before sending private data to a free tier, read whether it may keep prompts, and remove names and numbers if it may.
 
 **Rehearse it.** Turn the main AI off for one hour on a normal day. A backup that was never used is another written rule. Record it: `npx --yes github:Mustafeez786/asked-vs-done ask "Backup answers when the main AI is off" --check "file:backup-drill.md | newer 31d"`.

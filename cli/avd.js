@@ -205,7 +205,7 @@ Next: npx --yes github:Mustafeez786/asked-vs-done init`);
 
 Checks
   file:report.md | newer 1d | contains Total      a file that exists, is not empty, is fresh
-  files:customers/acme | min 3                    a folder that is really filled
+  files:docs | min 3                              a folder that is really filled
   url:https://example.com/page | contains Price   a page that is live and says it
   cmd:npm test                                    any command; exit 0 means seen`);
   },

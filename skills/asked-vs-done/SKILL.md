@@ -11,18 +11,19 @@ A written rule is not a working thing. A folder that was created is not a folder
 Record it in their words, with a check that looks at the outcome:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done ask "Every customer's papers in one folder" --check "files:customers | min 1 | newer 7d"
+npx --yes github:Mustafeez786/asked-vs-done ask "Every feature has a page in the docs" --check "files:docs | min 5 | newer 30d"
 ```
 
 Choose the check that would fail in the way this could really fail:
 
 | They asked for | Weak check | Real check |
 |---|---|---|
-| A folder per customer | the folder exists | the folder has files in it |
+| Docs for the project | the docs folder exists | it has pages, and the newest is recent |
+| Tests | a test file exists | the tests run and fail when the code is broken |
 | A daily report | the job ran | today's report is there and not empty |
 | A page on the site | the publish call returned OK | the live page, logged out, shows the heading |
 | A nightly backup | the backup script exists | a restore of yesterday's copy opens |
-| Replies to customers | the draft was written | the customer's thread shows our message after his |
+| A message to someone | the draft was written | it is in the sent thread, after their last one |
 
 No idea how to see it? Record it without a check. It shows as NO PROOF, which is the truth.
 
