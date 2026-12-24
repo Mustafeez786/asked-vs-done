@@ -133,6 +133,10 @@ export function fromCodex(raw) {
 export const card = (s, d) => { const bad = Math.round((100 * s.blind) / s.claims), n = Math.round(bad / 10);
   return `My AI said "done" ${s.claims} times in ${d} days.\n${s.blind} times nobody had looked (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx github:Mustafeez786/asked-vs-done`; };
 
+// For a README. A picture address with the numbers in it, nothing else.
+export const badge = (s) => { const ok = 100 - Math.round((100 * s.blind) / s.claims);
+  return `[![AI said done, looked at](https://img.shields.io/badge/AI_said_done-${ok}%25_looked_at-${ok >= 80 ? "brightgreen" : ok >= 50 ? "yellow" : "red"})](https://github.com/Mustafeez786/asked-vs-done)`; };
+
 // The daily look costs no AI credit: it is plain code on a free runner.
 const CI = `name: asked-vs-done
 on:
@@ -175,7 +179,9 @@ ${next}
 To show others (numbers only):
 ------------------------------
 ${card(sum, d)}
-------------------------------`);
+------------------------------
+Badge for your README:
+${badge(sum)}`);
   },
   init({ opt }) { // every agent that reads project instructions or skills finds them, whoever made it
     save(load()); const put = (x, t) => { mkdirSync(dirname(join(ROOT, x)), { recursive: true }); writeFileSync(join(ROOT, x), t); };
