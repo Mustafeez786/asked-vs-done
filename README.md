@@ -111,6 +111,8 @@ Those look at one task at the moment it ends, and you should use them too. This 
 | `few-agents-many-checks` | what should be code, and who checks |
 | `learn-back` | turning a mistake into a check the next project starts with |
 
+**Do they help?** In a [first small test](docs/skills-test) with three jobs: two about equal, one clear mistake avoided, 3 to 5% more tokens. One run each, so a hint and not a proof.
+
 ## The lessons
 
 [Eleven short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
