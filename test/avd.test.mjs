@@ -47,3 +47,5 @@ test("Codex history is counted too, and the card shows numbers only", async () =
   r = scanText(fromCodex([u, patch, sh, say("I've fixed it.")].join("\n"))); assert.deepEqual([r.handed, r.blind], [1, 0]);
   assert.match(badge({ handed: 10, blind: 4 }), /60%25_looked_at-yellow/);
   const c = card({ handed: 10, blind: 4 }, 30); assert.match(c, /10 times/); assert.match(c, /40%/); assert.equal([...c].filter((x) => x === "\u{1F7E5}").length, 4); });
+test("could not look is not the same as not done", () => { const d = box(); avd(d, "ask", "page is up", "--check", "url:http://no-such-host.invalid/"); let r = avd(d, "check"); assert.equal(r.code, 1); assert.match(r.out, /NOT SEEN .*page is up/); assert.match(r.out, /no way to it from here/); assert.doesNotMatch(r.out, /NOT DONE|BROKE/);
+  const f = join(d, ".asked/asks.json"), j = JSON.parse(readFileSync(f)); j.asks[0].state = "works"; writeFileSync(f, JSON.stringify(j)); avd(d, "check"); avd(d, "check"); assert.equal(JSON.parse(readFileSync(f)).asks[0].before, "works", "what it was before is kept"); });

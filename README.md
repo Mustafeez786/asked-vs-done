@@ -115,7 +115,7 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 ## The lessons
 
-[Eleven short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
+[Twelve short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
 
 ## Did it find something?
 

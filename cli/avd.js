@@ -48,7 +48,8 @@ export async function look(c, root = ROOT) {
       return { ok: r.status === 0, saw: r.error ? String(r.error.message) : `exit ${r.status}${out ? ": " + out : ""}` };
     }
     if (p.type === "url") {
-      const r = await fetch(p.at, { signal: AbortSignal.timeout(20000), headers: { "user-agent": "asked-vs-done" } });
+      let r; try { r = await fetch(p.at, { signal: AbortSignal.timeout(20000), headers: { "user-agent": "asked-vs-done" } }); }
+      catch (e) { return { ok: false, blind: true, saw: `could not open it (${e.cause?.code || e.name}): the site is down, or there is no way to it from here` }; }
       if (!r.ok) return { ok: false, saw: `HTTP ${r.status}` };
       if (p.contains && !(await r.text()).includes(p.contains)) return { ok: false, saw: `page opens, "${p.contains}" is not on it` };
       return { ok: true, saw: p.contains ? `"${p.contains}" is on the page` : `HTTP ${r.status}` };
@@ -68,13 +69,14 @@ export async function look(c, root = ROOT) {
   } catch (e) { return { ok: false, saw: String(e.cause?.code || e.message).slice(0, 160) }; }
 }
 
-const LABEL = { works: "WORKS     ", "not-done": "NOT DONE  ", broke: "BROKE     ", "no-proof": "NO PROOF  ", new: "UNCHECKED ", dropped: "DROPPED   " };
+const LABEL = { works: "WORKS     ", "not-done": "NOT DONE  ", broke: "BROKE     ", "no-proof": "NO PROOF  ", new: "UNCHECKED ", blind: "NOT SEEN  ", dropped: "DROPPED   " };
 const line = (a) => `${LABEL[a.state]} #${a.id} ${a.text}  (asked ${days(a.asked)}d ago${a.owner ? ", " + a.owner : ""})${a.saw ? "\n             saw: " + a.saw : ""}${a.falseDone ? `\n             said done ${a.falseDone}x when it was not` : ""}`;
 const open = (d) => d.asks.filter((a) => !["works", "dropped"].includes(a.state)).sort((a, b) => a.asked.localeCompare(b.asked));
 const get = (d, id) => d.asks.find((a) => a.id === Number(String(id).replace("#", ""))) || die(`No ask #${id}`);
 async function run(a) {
   if (!a.check) { a.state = "no-proof"; a.saw = "nobody said how to see it: avd prove " + a.id + ' "<check>"'; return a; }
-  const r = await look(a.check), was = a.state;
+  const r = await look(a.check), was = a.state === "blind" ? a.before : a.state;
+  if (r.blind) { a.before = was; a.state = "blind"; a.saw = r.saw; return a; } delete a.before; // neither done nor broken: nobody could look
   a.state = r.ok ? "works" : ["works", "broke"].includes(was) ? "broke" : "not-done";
   a.saw = r.saw; a.looked = now(); if (r.ok && !a.firstWorked) a.firstWorked = a.looked;
   return a;
