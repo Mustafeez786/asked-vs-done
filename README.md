@@ -22,6 +22,14 @@ npx --yes github:Mustafeez786/asked-vs-done init
 
 Then talk to your AI as you always do. It finds the instructions, asks where you want to go, writes down what you ask for and adds a way to see it. After `init`, the first command shows what is really done in this project.
 
+**Only want the skills?** They work in any agent that reads skills:
+
+```bash
+npx skills add Mustafeez786/asked-vs-done
+```
+
+**Only want one file?** Paste the text in [CHAT.md](CHAT.md) into your project's instructions. It works in ChatGPT, Gemini, Kimi or any other chat.
+
 Now every thing you ask for has a check. An item closes only when the check sees the result, and it opens again when the result stops being there. An agent's report never closes anything.
 
 ```console
@@ -106,6 +114,10 @@ Those look at one task at the moment it ends, and you should use them too. This 
 ## The lessons
 
 [Eleven short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
+
+## Did it find something?
+
+Show your number, or give the command to one person whose AI also says "done". That is the only way others hear of it.
 
 ## Add your lesson
 
