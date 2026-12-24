@@ -116,7 +116,7 @@ If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.
 - **Runs** only when you or your agent call it. As a Claude Code plugin it also runs once at the start of a session, to show open asks from `.asked/asks.json` in your project.
 - **Reads** the ledger and the files your checks name. `scan`, which is also what runs with no command before `init`, reads your Claude Code and Codex history folders.
 - **Writes** in your project only: the ledger, and at the first set-up the instruction and skill files listed above.
-- **Sends** nothing. No account, no tracking. The only web addresses it opens are the ones you put in a `url:` check. A `cmd:` check runs the command you wrote.
+- **Sends** nothing ([privacy](PRIVACY.md)). No account, no tracking. The only web addresses it opens are the ones you put in a `url:` check. A `cmd:` check runs the command you wrote.
 
 ## Limits
 

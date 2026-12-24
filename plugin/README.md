@@ -35,4 +35,4 @@ It is text instructions only. It contains no scripts, hooks, servers or tracking
 
 The looking is done by your assistant, so it uses your normal plan. A command line version, where plain code does the looking, is in the [repository](https://github.com/Mustafeez786/asked-vs-done).
 
-MIT licence.
+[Privacy](https://github.com/Mustafeez786/asked-vs-done/blob/main/PRIVACY.md) · MIT licence
