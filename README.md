@@ -1,16 +1,16 @@
 # asked-vs-done
 
-**How often does your AI say "done" when nobody looked?** Find out in ten seconds:
+**Your AI says "done". Did it look at its own work?** See your number in ten seconds:
 
 ```bash
 npx --yes github:Mustafeez786/asked-vs-done
 ```
 
-![Example result](docs/result.svg)
+![Result on 28 real sessions: 49 times finished work was handed over, 16 times the result was never looked at](docs/result.svg)
 
-It reads your Claude Code or Codex history on your own computer. It sends nothing and changes nothing. The last lines hold numbers only, so you can show them to others.
+That is a real result: 28 [public Claude Code sessions](https://github.com/daaain/claude-code-log/tree/main/test/test_data/real_projects) of one developer. In a third of the cases nothing was run, tested or opened after the last change, and he was the first to find out whether it worked. All 16 were read by hand to make sure.
 
-"Done" is a sentence and not a fact, and a stronger model does not change that. Somebody has to look.
+It reads your Claude Code or Codex history on your own computer. It sends nothing and changes nothing. It does not judge words, so it works in every language. The last lines hold numbers only, so you can show them to others.
 
 ## Make it look every time
 
@@ -134,7 +134,8 @@ If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.
 
 - A check is as good as you write it. `file:` proves a file is there, not that it is right.
 - An agent that can edit the ledger can weaken a check. Old checks are kept in the file, so a change shows in review.
-- `scan` matches English phrases, so it misses some claims and counts some that are harmless. Unlooked is not the same as wrong.
+- `scan` sees whether something was looked at, not whether it was right. A one-line change nobody needs to test is counted too. "You had to say it again" knows English only.
+- The instructions and the names of twelve skills cost about 1,000 tokens at the start of each session. Delete the skills you do not use.
 - It finds what is missing. It does not do the work.
 
 MIT

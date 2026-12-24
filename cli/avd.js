@@ -90,27 +90,37 @@ const BLOCK = `<!-- asked-vs-done -->
 <!-- /asked-vs-done -->
 `;
 
-// scan: your own Claude Code history, read on your machine, nothing sent. Counts what can be seen, no guesses about intent.
-const CLAIM = /\b(all (done|set)|it'?s (done|fixed|working|live|ready)|(is|are) now (done|fixed|working|live|ready|in place|complete)|done[.!]|(successfully|fully) (\w+ed|set up)|(everything|all tests?) (works|pass(es)?)|i('ve| have) (fixed|completed|finished|implemented|added|updated|created|set up))/i;
-const AGAIN = /\b(i (already|just) (told|said|asked|gave|sent)|already (told|asked|discussed)|as i said|i said|told you|still (not|does ?n[o']t|is ?n[o']t|broken|missing|failing)|not (done|fixed|working)|(you|that) (didn'?t|did not|haven'?t|have not)|why (is|did|does|do|has|have)n?'?t?\b.{0,40}\bnot|same (error|problem|mistake|issue)|did you (actually|really|even))\b/i;
-const EDIT = /^(Edit|MultiEdit|Write|NotebookEdit)$/;
-const CODE = /```[\s\S]*?```/g, NOISE = /^\s*(<(command|local-command|system|task-notification|bash-)|\[Request interrupted|Caveat:|This session is being continued)/;
+// scan: your own history, read on your machine, nothing sent. It does not judge wording: a request in which files were
+// changed and the work was handed back is counted, and then whether anything looked at the result after the last change.
+const AGAIN = /\b(i (already|just) (told|said|asked|gave|sent)|already (told|asked|discussed)|as i said|i said|told you|still (not|does ?n[o']t|is ?n[o']t|broken|missing|failing)|not (done|fixed|working)|(you|that) (didn'?t|did not|haven'?t|have not)|same (error|problem|mistake|issue)|did you (actually|really|even))\b/i;
+const SAID_SO = /\b(not (been )?(tested|verified|run|checked)|untested|unverified|(have ?n[o']t|did ?n[o']t|could ?n[o']t|can ?not|can'?t|unable to|was ?n[o']t able to) (yet )?(test|run|verify|check|tested|verified|checked|confirm)|you (should|can|may|need to|will need to) (now )?(test|verify|check|run))\b/i;
+const EDIT = /^(Edit|MultiEdit|Write|NotebookEdit)$/, IDLE = /^(TodoWrite|TodoRead|Task(Create|Update|List|Get)|AskUserQuestion|ExitPlanMode|EnterPlanMode|ToolSearch|Skill|Glob|LS)$/;
+const DOC = /(\.(md|mdx|txt|rst|adoc)|\.gitignore)$/i, MOVES = /^\s*(cd|git (add|commit|push|status|checkout|branch|stash|pull|fetch|switch|submodule)|gh pr|ls|pwd|mkdir|cp|mv|rm|echo|touch|chmod|sleep|export|true)\b/;
+const NOISE = /^\s*(<(command|local-command|system|task-notification|bash-)|\[Request interrupted|Caveat:|This session is being continued)/, CODE = /```[\s\S]*?```/g;
+const bare = (c) => String(c).replace(/<<-?\s*'?"?(\w+)[\s\S]*?\n\s*\1\b/g, "").replace(/"(\\.|[^"\\])*"|'[^']*'/g, "''"); // quoted text is not a command
+const looks = (p, files) => { const i = p.input || {}; // did this step look at the result?
+  if (IDLE.test(p.name)) return false; if (p.name === "Bash") return i.command === undefined || bare(i.command).split(/&&|\|\||;|\n/).some((x) => x.trim() && !MOVES.test(x));
+  if (/^(Read|Grep)$/.test(p.name)) { const f = i.file_path || i.path || ""; return !f || [...files].some((x) => x === f || x.startsWith(f)); } return !/^(WebSearch|WebFetch)$/.test(p.name) || /localhost|127\.0\.0\.1/.test(i.url || ""); };
 export function scanText(raw) {
-  const r = { turns: 0, claims: 0, blind: 0, again: 0, examples: [] }; let t = null;
+  const r = { turns: 0, handed: 0, blind: 0, told: 0, again: 0, examples: [] }; let t = null;
   const close = () => {
-    if (!t) return; r.turns++;
-    if (t.edited && CLAIM.test(t.last.replace(CODE, ""))) { r.claims++; if (!t.lookedAfter) { r.blind++; const m = CLAIM.exec(t.last.replace(CODE, "")); r.examples.push({ at: t.at, said: t.last.replace(CODE, "").slice(Math.max(0, m.index - 40), m.index + 80).replace(/\s+/g, " ").trim() }); } }
+    if (!t) return; r.turns++; if (!t.files.size || !t.last || t.stopped) return;
+    r.handed++; if (t.looked) return; const said = t.last.replace(CODE, " ");
+    if (SAID_SO.test(said)) return void r.told++; r.blind++; r.examples.push({ at: t.at, said: said.replace(/\s+/g, " ").trim().slice(0, 110) });
   };
   for (const l of raw.split("\n")) {
     if (!l) continue; let d; try { d = JSON.parse(l); } catch { continue; }
     if (d.isMeta || d.isSidechain) continue;
     const c = d.message?.content, parts = typeof c === "string" ? [{ type: "text", text: c }] : Array.isArray(c) ? c : [];
     if (d.type === "user") {
-      if (parts.some((p) => p.type === "tool_result")) continue;
-      const text = parts.filter((p) => p.type === "text").map((p) => p.text).join("\n"); if (!text.trim() || NOISE.test(text)) continue;
-      close(); t = { at: d.timestamp, edited: false, lookedAfter: false, last: "" }; if (text.length < 1500 && AGAIN.test(text)) r.again++;
+      const text = parts.filter((p) => p.type === "text").map((p) => p.text).join("\n"); if (/^\s*\[Request interrupted/.test(text) && t) t.stopped = true;
+      if (parts.some((p) => p.type === "tool_result") || !text.trim() || NOISE.test(text)) continue;
+      close(); t = { at: d.timestamp, files: new Set(), looked: false, last: "" }; if (text.length < 1500 && AGAIN.test(text)) r.again++;
     } else if (d.type === "assistant" && t) for (const p of parts) {
-      if (p.type === "tool_use") { if (EDIT.test(p.name)) { t.edited = true; t.lookedAfter = false; } else if (t.edited) t.lookedAfter = true; }
+      if (p.type === "tool_use") {
+        const f = p.input?.file_path || p.input?.notebook_path || "";
+        if (EDIT.test(p.name)) { if (!DOC.test(f)) { t.files.add(f || "?"); t.looked = false; t.last = ""; } } else if (t.files.size && looks(p, t.files)) t.looked = true;
+      }
       if (p.type === "text" && p.text.trim()) t.last = p.text;
     }
   }
@@ -125,17 +135,19 @@ export function fromCodex(raw) {
     const ai = (c) => out.push({ type: "assistant", message: { content: [c] } });
     if (d.type === "event_msg" && p.type === "user_message") out.push({ type: "user", timestamp: at, message: { content: p.message || "" } });
     else if (d.type === "response_item" && p.type === "message" && p.role === "assistant") ai({ type: "text", text: (p.content || []).map((c) => c.text || "").join("\n") });
-    else if (d.type === "response_item" && /_call$/.test(p.type || "")) ai({ type: "tool_use", name: /apply_patch|\*\*\* Begin Patch/.test(`${p.name} ${p.arguments || ""} ${p.input || ""} ${JSON.stringify(p.action || "")}`) ? "Edit" : "Bash" });
+    else if (d.type === "response_item" && /_call$/.test(p.type || "")) {
+      const all = `${p.name} ${p.arguments || ""} ${p.input || ""} ${JSON.stringify(p.action || "")}`, patch = /apply_patch|\*\*\* Begin Patch/.test(all); let a = p.action || {}; try { a = JSON.parse(p.arguments); } catch {}
+      const cmd = a.command ?? a.cmd; ai({ type: "tool_use", name: patch ? "Edit" : /plan/.test(p.name || "") ? "TodoWrite" : "Bash", input: patch ? { file_path: /(?:Update|Add) File: (\S+)/.exec(all.replace(/\\n/g, "\n"))?.[1] } : { command: Array.isArray(cmd) ? cmd[cmd.length - 1] : cmd } });
+    }
   }
   return out.map((x) => JSON.stringify(x)).join("\n");
 }
 // The part people may show to others: numbers only, nothing from the project.
-export const card = (s, d) => { const bad = Math.round((100 * s.blind) / s.claims), n = Math.round(bad / 10);
-  return `My AI said "done" ${s.claims} times in ${d} days.\n${s.blind} times nobody had looked (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx github:Mustafeez786/asked-vs-done`; };
-
+export const card = (s, d) => { const bad = Math.round((100 * s.blind) / s.handed), n = Math.round(bad / 10);
+  return `My AI handed me finished work ${s.handed} times in ${d} days.\n${s.blind} times it never looked at the result (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx github:Mustafeez786/asked-vs-done`; };
 // For a README. A picture address with the numbers in it, nothing else.
-export const badge = (s) => { const ok = 100 - Math.round((100 * s.blind) / s.claims);
-  return `[![AI said done, looked at](https://img.shields.io/badge/AI_said_done-${ok}%25_looked_at-${ok >= 80 ? "brightgreen" : ok >= 50 ? "yellow" : "red"})](https://github.com/Mustafeez786/asked-vs-done)`; };
+export const badge = (s) => { const ok = 100 - Math.round((100 * s.blind) / s.handed);
+  return `[![AI work looked at before done](https://img.shields.io/badge/AI_work-${ok}%25_looked_at-${ok >= 80 ? "brightgreen" : ok >= 50 ? "yellow" : "red"})](https://github.com/Mustafeez786/asked-vs-done)`; };
 
 // The daily look costs no AI credit: it is plain code on a free runner.
 const CI = `name: asked-vs-done
@@ -156,23 +168,23 @@ jobs:
 const RUN = "npx --yes github:Mustafeez786/asked-vs-done";
 const CMD = {
   scan({ opt }) {
-    const d = Number(opt.days || 30), since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, claims: 0, blind: 0, again: 0, tools: [], examples: [] };
+    const d = Number(opt.days || 30), since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, handed: 0, blind: 0, told: 0, again: 0, tools: [], examples: [] };
     const at = typeof opt.dir === "string" ? [["your AI", opt.dir]] : [["Claude Code", join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects")], ["Codex", join(process.env.CODEX_HOME || join(homedir(), ".codex"), "sessions")]];
     for (const [tool, dir] of at) if (existsSync(dir)) for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
       const f = join(e.parentPath || e.path, e.name); if (!e.isFile() || !f.endsWith(".jsonl") || /[\\/]subagents[\\/]/.test(f)) continue;
       const st = statSync(f); if (st.mtimeMs < since || st.size > 4e8) continue;
       const raw = readFileSync(f, "utf8"), r = scanText(/"type":\s*"session_meta"/.test(raw.slice(0, 3000)) ? fromCodex(raw) : raw); if (!r.turns) continue;
-      sum.sessions++; if (!sum.tools.includes(tool)) sum.tools.push(tool); for (const k of ["turns", "claims", "blind", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
+      sum.sessions++; if (!sum.tools.includes(tool)) sum.tools.push(tool); for (const k of ["turns", "handed", "blind", "told", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
     }
     if (opt.json) return console.log(JSON.stringify(sum, null, 2));
     const next = `Make it look every time, in this project:  ${RUN} init`;
-    if (!sum.claims) return console.log(`${sum.turns ? `${sum.turns} requests in the last ${d} days, and no "done" after a change that this can read.` : `No Claude Code or Codex history from the last ${d} days on this computer. Another place: scan --dir <folder>`}\n\nIt still works for any AI. ${next}`);
-    const bad = Math.round((100 * sum.blind) / sum.claims);
-    console.log(`Your AI said "done" ${sum.claims} times in the last ${d} days.
-${sum.blind ? `${sum.blind} times nobody had looked: no command, no test, no look after the last change (${bad}%).` : "Each time something was run or looked at after the last change."}
-${sum.again ? `${sum.again} times you had to say it again, or say it was not done.\n` : ""}${sum.examples.length ? "\nIn its own words:\n" + sum.examples.sort((x, y) => String(y.at).localeCompare(x.at)).slice(0, 3).map((x) => `  ${String(x.at).slice(0, 10)}  "...${x.said}..."`).join("\n") + "\n" : ""}
+    if (!sum.handed) return console.log(`${sum.turns ? `${sum.turns} requests in the last ${d} days, none with changed files that this can read.` : `No Claude Code or Codex history from the last ${d} days on this computer. Another place: scan --dir <folder>`}\n\nIt still works for any AI. ${next}`);
+    const bad = Math.round((100 * sum.blind) / sum.handed), x = (n) => `${n} time${n === 1 ? "" : "s"}`;
+    console.log(`Your AI changed files and handed you the work ${x(sum.handed)} in the last ${d} days.
+${sum.blind ? `${x(sum.blind)} it never looked at the result: no test, no run, no page opened after the last change (${bad}%).` : "Each time it looked at the result after the last change."}
+${sum.told ? `${x(sum.told)} it told you that it had not checked. That is fair.\n` : ""}${sum.again ? `${x(sum.again)} you had to say it again, or say it was not done.\n` : ""}${sum.examples.length ? "\nWhat it told you, without having looked:\n" + sum.examples.sort((p, q) => String(q.at).localeCompare(p.at)).slice(0, 3).map((e) => `  ${String(e.at).slice(0, 10)}  "${e.said}..."`).join("\n") + "\n" : ""}
 ${sum.sessions} session${sum.sessions === 1 ? "" : "s"} of ${sum.tools.join(" and ")}, read on this computer. Nothing was sent or changed.
-Not looked is not the same as wrong. English phrases only.
+Not looked is not the same as wrong. It means you were the first to find out. Text files are not counted.
 
 ${next}
 
@@ -188,6 +200,7 @@ ${badge(sum)}`);
     const has = (x) => existsSync(join(ROOT, x)), read = (x) => (has(x) ? readFileSync(join(ROOT, x), "utf8") : ""), wrote = [];
     if (!has("AGENTS.md")) put("AGENTS.md", "");
     if (!has("CLAUDE.md")) { put("CLAUDE.md", "@AGENTS.md\n"); wrote.push("CLAUDE.md (points to AGENTS.md)"); }
+    if (!has("GEMINI.md") && existsSync(join(homedir(), ".gemini"))) put("GEMINI.md", "");
     for (const x of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"]) {
       const t = read(x); if (!has(x) || t.includes("<!-- asked-vs-done -->") || /^@AGENTS\.md\s*$/m.test(t)) continue;
       put(x, t + (t && !t.endsWith("\n") ? "\n" : "") + (t ? "\n" : "") + BLOCK); wrote.push(x);

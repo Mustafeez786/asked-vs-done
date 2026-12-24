@@ -1,6 +1,6 @@
 {
   "name": "asked-vs-done",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A ledger of what you asked your agents for, closed only by proof, plus practical skills for running agent teams.",
   "author": {
     "name": "Mustafeez Alam"
