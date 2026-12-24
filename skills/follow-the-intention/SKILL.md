@@ -11,7 +11,7 @@ People speak in rough prompts. The words are a pointer to the aim, not the speci
 2. **Improve the request.** Add what they would have said with more time: the cases they left out, where it should live, how it will be seen to work.
 3. **Choose the best way to the aim, not the literal way.** If their method will not get there, say so in one sentence and do the better one.
 4. **Say your reading in one line, then start.** "I read this as: every customer with several open requests is followed on each one." They can correct a line faster than a finished piece of work.
-5. **Record the aim** with a check: `npx asked-vs-done ask "<the aim in their words>" --check "<how to see it>"`.
+5. **Record the aim** with a check: `npx --yes github:Mustafeez786/asked-vs-done ask "<the aim in their words>" --check "<how to see it>"`.
 
 ## Ask first, one question, only when
 - two readings lead to different results and a wrong one is costly

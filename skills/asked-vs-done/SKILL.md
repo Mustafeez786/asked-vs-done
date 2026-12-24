@@ -11,7 +11,7 @@ A written rule is not a working thing. A folder that was created is not a folder
 Record it in their words, with a check that looks at the outcome:
 
 ```bash
-npx asked-vs-done ask "Every customer's papers in one folder" --check "files:customers | min 1 | newer 7d"
+npx --yes github:Mustafeez786/asked-vs-done ask "Every customer's papers in one folder" --check "files:customers | min 1 | newer 7d"
 ```
 
 Choose the check that would fail in the way this could really fail:
@@ -27,7 +27,7 @@ Choose the check that would fail in the way this could really fail:
 No idea how to see it? Record it without a check. It shows as NO PROOF, which is the truth.
 
 ## Before you say "done"
-Run `npx asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
+Run `npx --yes github:Mustafeez786/asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
 
 ## When the user says "we already discussed this"
 They are usually right. Do an audit:

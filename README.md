@@ -7,7 +7,7 @@
 ## See it on your own work first
 
 ```bash
-npx github:Mustafeez786/asked-vs-done scan
+npx --yes github:Mustafeez786/asked-vs-done scan
 ```
 
 It reads your Claude Code history on your own computer, sends nothing and changes nothing, and counts:
@@ -21,8 +21,7 @@ It reads your Claude Code history on your own computer, sends nothing and change
 In your project folder:
 
 ```bash
-npm install --save-dev github:Mustafeez786/asked-vs-done
-npx asked-vs-done
+npx --yes github:Mustafeez786/asked-vs-done
 ```
 
 The first time it sets itself up. After that the same command shows what is really done. Talk to your AI as you always do: it finds the instructions, writes down what you ask for and adds a way to see it.
@@ -30,7 +29,7 @@ The first time it sets itself up. After that the same command shows what is real
 Now every thing you ask for has a check. An item closes only when the check sees the result, and it opens again when the result stops being there. An agent's report never closes anything.
 
 ```console
-$ npx asked-vs-done check
+$ npx --yes github:Mustafeez786/asked-vs-done check
 Asked 4, seen working 1, open 3
 
 NOT DONE   #1 Every customer's papers in one folder  (asked 19d ago)
@@ -46,7 +45,7 @@ No dependencies, no account, no server.
 
 ## It does not spend your AI credit
 
-The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
+The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx --yes github:Mustafeez786/asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
 
 ## Works with the AI you have, and the next one
 

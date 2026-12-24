@@ -81,10 +81,10 @@ async function run(a) {
 }
 const BLOCK = `<!-- asked-vs-done -->
 ## Asked vs done
-- When the user asks for something to exist or to keep happening, record it: \`npx asked-vs-done ask "<their words>" --check "<how to see it>"\`.
+- When the user asks for something to exist or to keep happening, record it: \`npx --yes github:Mustafeez786/asked-vs-done ask "<their words>" --check "<how to see it>"\`.
 - The user's words may be rough. Work out the aim, say your reading in one line, then do the best version of it. Ask first only if a wrong guess is costly or cannot be undone.
 - Before starting, pick the best tool: what exists, then plain code, then an official connector or API, then a trusted plugin. Browser only if none of these can do it. Tell the user about a better way they may not know.
-- Never tell the user it is done from memory or from another agent's report. Run \`npx asked-vs-done check\` and quote what it saw.
+- Never tell the user it is done from memory or from another agent's report. Run \`npx --yes github:Mustafeez786/asked-vs-done check\` and quote what it saw.
 - Only the user drops an ask. Never weaken a check to make it pass.
 <!-- /asked-vs-done -->
 `;
@@ -152,7 +152,7 @@ const CMD = {
   ${String(sum.again).padStart(5)}  times you had to say it again, or say it was not done
 ${sum.examples.length ? "\nLatest, said without looking:\n" + sum.examples.sort((a, b) => String(b.at).localeCompare(a.at)).slice(0, 3).map((x) => `  ${String(x.at).slice(0, 10)}  "...${x.said}..."`).join("\n") + "\n" : ""}
 Not looking is not the same as wrong. These are the ones nobody checked. English phrases only.
-Next: npx asked-vs-done init`);
+Next: npx --yes github:Mustafeez786/asked-vs-done init`);
   },
   init({ opt }) { // every agent that reads project instructions or skills finds them, whoever made it
     save(load()); const put = (x, t) => { mkdirSync(dirname(join(ROOT, x)), { recursive: true }); writeFileSync(join(ROOT, x), t); };
@@ -166,7 +166,7 @@ Next: npx asked-vs-done init`);
     let n = 0; const all = readdirSync(join(HERE, "skills"));
     for (const to of [".agents/skills", ".claude/skills"]) for (const k of all) if (!has(`${to}/${k}`)) { cpSync(join(HERE, "skills", k), join(ROOT, to, k), { recursive: true }); n++; }
     if (opt.ci && !has(".github/workflows/asked-vs-done.yml")) { put(".github/workflows/asked-vs-done.yml", CI); wrote.push(".github/workflows/asked-vs-done.yml"); }
-    console.log(`Ready. Now just work with your AI as you always do; it writes down what you ask for.\n\nSee what is really done, any time:  npx asked-vs-done\n\nWritten: ${wrote.join(", ") || "nothing new"}; ${all.length} skills${n ? "" : " (already there)"}; .asked/asks.json`);
+    console.log(`Ready. Now just work with your AI as you always do; it writes down what you ask for.\n\nSee what is really done, any time:  npx --yes github:Mustafeez786/asked-vs-done\n\nWritten: ${wrote.join(", ") || "nothing new"}; ${all.length} skills${n ? "" : " (already there)"}; .asked/asks.json`);
   },
   ask({ pos, opt }) {
     const text = pos.join(" ").trim(); if (!text) die('avd ask "<what you want>" --check "file:report.md | newer 1d"');
@@ -190,7 +190,7 @@ Next: npx asked-vs-done init`);
   drop({ pos, opt }) { if (typeof opt.why !== "string") die('avd drop <id> --why "<the user\'s reason>"'); const d = load(), a = get(d, pos[0]); a.state = "dropped"; a.why = opt.why; save(d); console.log(line(a)); },
   brief() { // for a session-start hook: silent when there is nothing to say
     if (!existsSync(FILE)) return; const o = open(load()); if (!o.length) return;
-    console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx asked-vs-done list` : ""));
+    console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx --yes github:Mustafeez786/asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx --yes github:Mustafeez786/asked-vs-done list` : ""));
   },
   help() {
     console.log(`asked-vs-done: what you asked for, closed only by proof
