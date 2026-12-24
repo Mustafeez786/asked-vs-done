@@ -112,6 +112,13 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.md): one short file about something from your own work, written so that it fits any project, with the check that would have caught it.
 
+## What it runs, reads and sends
+
+- **Runs** only when you or your agent call it. As a Claude Code plugin it also runs once at the start of a session, to show open asks from `.asked/asks.json` in your project.
+- **Reads** the ledger and the files your checks name. `scan` reads your Claude Code history folder, only when you run it.
+- **Writes** in your project only: the ledger, and at the first set-up the instruction and skill files listed above.
+- **Sends** nothing. No account, no tracking. The only web addresses it opens are the ones you put in a `url:` check. A `cmd:` check runs the command you wrote.
+
 ## Limits
 
 - A check is as good as you write it. `file:` proves a file is there, not that it is right.
