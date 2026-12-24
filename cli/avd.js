@@ -83,7 +83,7 @@ const BLOCK = `<!-- asked-vs-done -->
 ## Asked vs done
 - When the user asks for something to exist or to keep happening, record it: \`npx --yes github:Mustafeez786/asked-vs-done ask "<their words>" --check "<how to see it>"\`.
 - The user's words may be rough. Work out the aim, say your reading in one line, then do the best version of it. Ask first only if a wrong guess is costly or cannot be undone.
-- Before starting, pick the best tool: what exists, then plain code, then an official connector or API, then a trusted plugin. Browser only if none of these can do it. Tell the user about a better way they may not know.
+- Before starting, pick the best tool: what exists, then plain code, then an official connector or API, then a trusted plugin. Browser only if none of these can do it. Tell the user about a better way they may not know, and once per project use the what-am-i-missing skill.
 - Never tell the user it is done from memory or from another agent's report. Run \`npx --yes github:Mustafeez786/asked-vs-done check\` and quote what it saw.
 - Only the user drops an ask. Never weaken a check to make it pass.
 <!-- /asked-vs-done -->

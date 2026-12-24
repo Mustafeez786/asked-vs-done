@@ -12,7 +12,8 @@ Do this before any other work. If the user asks for a feature on day one, do the
 3. **One place per thing.** Decide where files, decisions and facts live, and write the address in AGENTS.md. If a fact can be in two places, someone will read the wrong one.
 4. **Know what you were told.** Create the four-list file from the `never-ask-twice` skill for each topic.
 5. **Code first, agents second.** Use the `few-agents-many-checks` skill before creating any agent.
-6. **Plan for the day the credit runs out.** Use the `backup-doctor` skill now, not on that day.
-7. **Say what needs the human.** Passwords, one-time codes, payments, legal acceptance, anything irreversible. Everything else moves without waiting for them.
+6. **Find what is missing.** Use the `what-am-i-missing` skill for this kind of project and set up the one tool with the biggest gain.
+7. **Plan for the day the credit runs out.** Use the `backup-doctor` skill now, not on that day.
+8. **Say what needs the human.** Passwords, one-time codes, payments, legal acceptance, anything irreversible. Everything else moves without waiting for them.
 
 Finish by running `npx --yes github:Mustafeez786/asked-vs-done check` and showing the user the output. The first version should be small enough that they see one real result on day one.

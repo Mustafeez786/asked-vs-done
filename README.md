@@ -94,9 +94,10 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 | Skill | For |
 |---|---|
-| `start-a-project` | the seven things to settle before the first task |
+| `start-a-project` | the eight things to settle before the first task |
 | `asked-vs-done` | recording asks, choosing checks that can fail, auditing old asks |
 | `follow-the-intention` | reading a rough prompt for its aim and doing the better version |
+| `what-am-i-missing` | the tools and habits the best projects of your kind have and yours does not, biggest gain first |
 | `best-tool-first` | code, connector and plugin before browser; telling people what is possible |
 | `never-ask-twice` | one file per topic: have, told, never, missing |
 | `one-look-recall` | a short card and only what is new, so agents stop re-reading |
