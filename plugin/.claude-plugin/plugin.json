@@ -1,0 +1,10 @@
+{
+  "name": "asked-vs-done",
+  "version": "0.2.0",
+  "description": "Keeps a list of everything you asked your AI for and ticks a line only after looking at the result. Ten skills for any project: understand rough prompts, find missing tools, never ask twice.",
+  "author": { "name": "Mustafeez Alam" },
+  "homepage": "https://github.com/Mustafeez786/asked-vs-done",
+  "repository": "https://github.com/Mustafeez786/asked-vs-done",
+  "license": "MIT",
+  "keywords": ["verification", "project-setup", "productivity", "ai-agents"]
+}
