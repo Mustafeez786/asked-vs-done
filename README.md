@@ -1,0 +1,112 @@
+# asked-vs-done
+
+**Your agents say done. This checks whether it happened.**
+
+**Install this before the first task of any project.** We used the strongest model we could get and still lost a month, because "done" was a sentence and not a fact. The model was not the problem. Nobody was looking.
+
+## See it on your own work first
+
+```bash
+npx github:Mustafeez786/asked-vs-done scan
+```
+
+It reads your Claude Code history on your own computer, sends nothing and changes nothing, and counts:
+
+- how often the agent changed files and said it was done
+- how many of those had no command, test or look after the last change
+- how often you had to say it again
+
+## Then use it. One command, for any AI
+
+In your project folder:
+
+```bash
+npm install --save-dev github:Mustafeez786/asked-vs-done
+npx asked-vs-done
+```
+
+The first time it sets itself up. After that the same command shows what is really done. Talk to your AI as you always do: it finds the instructions, writes down what you ask for and adds a way to see it.
+
+Now every thing you ask for has a check. An item closes only when the check sees the result, and it opens again when the result stops being there. An agent's report never closes anything.
+
+```console
+$ npx asked-vs-done check
+Asked 4, seen working 1, open 3
+
+NOT DONE   #1 Every customer's papers in one folder  (asked 19d ago)
+             saw: 0 file(s), 1 needed
+BROKE      #3 Daily report by 9 am  (asked 12d ago, writer)
+             saw: last changed 2026-12-21T03:31, older than 1d
+             said done 2x when it was not
+NO PROOF   #4 Backup answers when the main AI is off  (asked 5d ago)
+             saw: nobody said how to see it: avd prove 4 "<check>"
+```
+
+No dependencies, no account, no server.
+
+## It does not spend your AI credit
+
+The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
+
+## Works with the AI you have, and the next one
+
+It is tied to no AI. The instructions are plain text in the places coding agents already look (`AGENTS.md`, `CLAUDE.md`, `.agents/skills`, and `GEMINI.md` or Copilot instructions if you have them), and the commands are ordinary terminal commands. A new agent that can read a file and run a command can use it on its first day.
+
+- **Coding agents** such as Claude Code, Codex, Cursor or Gemini CLI: the one command above.
+- **A chat without a terminal**, such as ChatGPT: paste [CHAT.md](CHAT.md) into the project's instructions.
+- **No AI at all**: it is a command line tool.
+
+So far it has had daily use with Claude Code only. If something is off with your agent, open an issue with its name. `scan` reads Claude Code history; other histories are the most wanted contribution.
+
+Claude Code users can also take it as a plugin, which shows open asks at the start of each session:
+
+```
+/plugin marketplace add Mustafeez786/asked-vs-done
+/plugin install asked-vs-done@asked-vs-done
+```
+
+## Checks
+
+| Check | Passes when |
+|---|---|
+| `file:report.md \| newer 1d \| contains Total` | the file exists, is not empty, is fresh, has the text |
+| `files:customers/acme \| min 3` | the folder is really filled |
+| `url:https://example.com/page \| contains Price` | the live page says it |
+| `cmd:npm test` | any command of yours exits 0 |
+
+`check` exits 1 while anything is open, so cron or CI can run it. `cmd:` checks run commands from `.asked/asks.json`, so review that file in pull requests as you would a script.
+
+## Different from a test or a "verify before done" hook
+
+Those look at one task at the moment it ends, and you should use them too. This looks at everything you ever asked for, again and again: the report that stopped coming, the folder nobody filled, the rule that was only written down. Most of it is not code, so no test suite covers it.
+
+## The skills
+
+| Skill | For |
+|---|---|
+| `start-a-project` | the seven things to settle before the first task |
+| `asked-vs-done` | recording asks, choosing checks that can fail, auditing old asks |
+| `follow-the-intention` | reading a rough prompt for its aim and doing the better version |
+| `best-tool-first` | code, connector and plugin before browser; telling people what is possible |
+| `never-ask-twice` | one file per customer: have, told, never, missing |
+| `one-look-recall` | a short card and only what is new, so agents stop re-reading |
+| `backup-doctor` | other models ready for the day the credit runs out |
+| `few-agents-many-checks` | what should be code, and who checks |
+| `learn-back` | turning a mistake into a check the next project starts with |
+
+## Where this comes from
+
+A small services business ran its daily work with a team of scheduled AI agents. For weeks the runs reported success while the owner kept finding things that had never happened. The [lessons](lessons) are what went wrong, what works now, and the check that would have caught it. They come from that one business, so expect gaps. That is what contributions are for.
+
+## Add your lesson
+
+If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.md): one short file about something that really happened, with the check that would have caught it.
+
+## Limits
+
+- A check is as good as you write it. `file:` proves a file is there, not that it is right.
+- An agent that can edit the ledger can weaken a check. Old checks are kept in the file, so a change shows in review.
+- `scan` matches English phrases, so it misses some claims and counts some that are harmless. Unlooked is not the same as wrong.
+- It finds what is missing. It does not do the work.
+
+MIT

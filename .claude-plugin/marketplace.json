@@ -1,0 +1,1 @@
+{ "name": "asked-vs-done", "description": "What you asked your agents for, closed only by proof.", "owner": { "name": "Mustafeez Alam" }, "plugins": [{ "name": "asked-vs-done", "source": "./", "description": "What you asked your agents for, closed only by proof." }] }
