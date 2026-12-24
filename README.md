@@ -99,6 +99,7 @@ Those look at one task at the moment it ends, and you should use them too. This 
 | `follow-the-intention` | reading a rough prompt for its aim and doing the better version |
 | `what-am-i-missing` | the tools and habits the best projects of your kind have and yours does not, biggest gain first |
 | `best-tool-first` | code, connector and plugin before browser; telling people what is possible |
+| `spend-fewer-tokens` | where the credit goes, and how to get the same work for less |
 | `never-ask-twice` | one file per topic: have, told, never, missing |
 | `one-look-recall` | a short card and only what is new, so agents stop re-reading |
 | `backup-doctor` | other models ready for the day the credit runs out |

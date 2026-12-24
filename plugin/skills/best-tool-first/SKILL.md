@@ -1,6 +1,6 @@
 ---
 name: best-tool-first
-description: Pick the fastest reliable technology before starting a task, and tell the person about options they may not know exist. Use at the start of any task that touches an app, website, file, schedule or repeated job, and before opening a browser.
+description: Pick the fastest reliable technology before starting a task, connector or API before browser, and tell the person about options they may not know exist. Use at the start of any task that touches an app, website, file, schedule or repeated job, and before opening a browser.
 ---
 
 # Best tool first
@@ -16,6 +16,15 @@ The person knows what they want. They often do not know what is possible. Tellin
 6. **Browser**: only when nothing above can do the step.
 7. **AI agent on a schedule**: only where each case needs judgement.
 8. **The person**: login, code, payment, a decision. Nothing else.
+
+## The browser is the last tool, not the first
+When someone names an app ("check my mail", "put it in the sheet", "post it"), do not open a browser. First:
+1. Is a connector, MCP server or plugin for that app already connected? Use it.
+2. If not, search the directory of connectors and plugins for the app's name. If one exists, offer it once, with what the person must do (usually one sign-in).
+3. No connector? Look for an official API or command line tool.
+4. Only when all three are missing, or cannot do this one step, use the browser. Say so in one line: "There is no connector for this step, so I am using the browser."
+
+A browser reads whole pages and pictures for each click. It is slower, costs far more tokens and breaks when a page changes. If you must use it, read the page's text and not screenshots, do several steps in one go, and close the tab when done. The next time the same job comes, look again for a better way.
 
 Look at what is really available in this session. Do not go by memory: tools change every month.
 

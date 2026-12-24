@@ -12,7 +12,8 @@ Use it before the first task of any project: an app, a website, videos, a shop, 
 - **asked-vs-done**: the list of asks, checks that can really fail, and an audit of old asks
 - **follow-the-intention**: reads a rough or dictated prompt for its aim and does the better version
 - **what-am-i-missing**: the tools and habits the best projects of your kind have and yours does not
-- **best-tool-first**: code, connector and plugin before browser
+- **best-tool-first**: code, connector and plugin first, browser last
+- **spend-fewer-tokens**: where the credit goes, and the same work for less
 - **never-ask-twice**: one file per topic with what was given, told, forbidden and is missing
 - **one-look-recall**: a short card and only what is new, instead of reading everything again
 - **few-agents-many-checks**: what should be code, what needs an agent, and who checks
