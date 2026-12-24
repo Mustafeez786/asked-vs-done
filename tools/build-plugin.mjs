@@ -19,8 +19,10 @@ for (const n of readdirSync("skills")) {
     .replaceAll("Record each with `--date` of the first time they asked.", "Record each with the date they first asked.")
     .replaceAll("3. Run `check`. Report", "3. Look at each one. Report")
     .replaceAll("with `avd ask`", "as a line in `ASKED.md`")
+    .replaceAll("instructions, notes, plans and past chats", "project's instructions, notes and plans, and from what the user pastes or points to. Do not search their chat history")
+    .replaceAll("## When the user asks for something\n", "## When the user asks for something\nThe first time, say in one line that you will keep a list in a file they can read, change or delete. If they say no, do not keep one.\n\n")
     .replaceAll("AGENTS.md", "the project's instructions");
-  if (/npx|avd |--check/.test(t)) throw new Error(`${n}: a command is left over`);
+  if (/npx|avd |--check|past chats/.test(t)) throw new Error(`${n}: a command is left over`);
   mkdirSync(`plugin/skills/${n}`, { recursive: true }); writeFileSync(`plugin/skills/${n}/SKILL.md`, t);
 }
 copyFileSync("LICENSE", "plugin/LICENSE");

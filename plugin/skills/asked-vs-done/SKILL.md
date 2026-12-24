@@ -8,6 +8,8 @@ description: Check whether things the user asked for really exist and still work
 A written rule is not a working thing. A folder that was created is not a folder that is filled. A run that ended without an error is not a result.
 
 ## When the user asks for something
+The first time, say in one line that you will keep a list in a file they can read, change or delete. If they say no, do not keep one.
+
 Record it in their words, with a check that looks at the outcome:
 
 Keep the list in `ASKED.md` in the project (or in the project's notes when there are no files), one line per ask:
@@ -37,7 +39,7 @@ Look again at ticked lines from time to time. When the result is gone, untick th
 
 ## When the user says "we already discussed this"
 They are usually right. Do an audit:
-1. Collect their asks from the instructions, notes, plans and past chats. Merge repeats.
+1. Collect their asks from the project's instructions, notes and plans, and from what the user pastes or points to. Do not search their chat history. Merge repeats.
 2. Record each with the date they first asked.
 3. Look at each one. Report the counts, then the open ones by how much they matter to the user's goal.
 4. Fix them one by one. The audit itself fixes nothing.

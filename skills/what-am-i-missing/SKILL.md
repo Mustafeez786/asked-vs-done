@@ -1,6 +1,6 @@
 ---
 name: what-am-i-missing
-description: Tell the user which tools, connectors, plugins, skills and habits the best people in their kind of project use and this project does not have yet. Use at the start of a project, when the user names what they are building (videos, an app, a shop, a website, research, content), asks how to get more out of AI, or keeps doing by hand what a tool does.
+description: Tell the user which tools, connectors, plugins, skills and habits the best people in their kind of project use and this project does not have yet. Use when the user asks what they are missing, sets up a new project (videos, an app, a shop, a website, research, content), asks how to get more out of AI, or keeps doing by hand what a tool does.
 ---
 
 # What am I missing
