@@ -140,4 +140,4 @@ If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.
 - The instructions and the names of twelve skills cost about 1,000 tokens at the start of each session. Delete the skills you do not use.
 - It finds what is missing. It does not do the work.
 
-MIT
+An **Alam Lab** project: small open tools for people who build with AI. MIT licence.
