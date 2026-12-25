@@ -27,6 +27,9 @@ Choose the check that would fail in the way this could really fail:
 
 No idea how to see it? Record it without a check. It shows as NO PROOF, which is the truth.
 
+## When they give you a list, or you write rules or skills for an agent
+Writing them down is not doing them. Put one per line in a file as `- what => check` and record them with `ask "<the whole>" --parts <file>`. Then say "2 of 16 seen working", never "all 16 are in". Say it without being asked: people hear "added" as "done". For what is left, name who finishes it and when, and look again after that.
+
 ## Before you say "done"
 Run `npx --yes github:Mustafeez786/asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
 

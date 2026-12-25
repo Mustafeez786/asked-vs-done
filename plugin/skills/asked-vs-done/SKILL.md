@@ -32,6 +32,9 @@ Choose the check that would fail in the way this could really fail:
 
 No idea how to see it? Record it without a check. It shows as NO PROOF, which is the truth.
 
+## When they give you a list, or you write rules or skills for an agent
+Writing them down is not doing them. Give every part its own line in `ASKED.md`, with its own way to see it. Then say "2 of 16 seen working", never "all 16 are in". Say it without being asked: people hear "added" as "done". For what is left, name who finishes it and when, and look again after that.
+
 ## Before you say "done"
 Look at the thing itself, now: open the file, load the page, run the test. Then tick the line and write what you saw and when. If it is not there, say what you saw and carry on working. A report, a log or your own memory is not a look.
 

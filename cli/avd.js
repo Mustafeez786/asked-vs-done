@@ -71,6 +71,8 @@ export async function look(c, root = ROOT) {
 
 const LABEL = { works: "WORKS     ", "not-done": "NOT DONE  ", broke: "BROKE     ", "no-proof": "NO PROOF  ", new: "UNCHECKED ", blind: "NOT SEEN  ", dropped: "DROPPED   " };
 const line = (a) => `${LABEL[a.state]} #${a.id} ${a.text}  (asked ${days(a.asked)}d ago${a.owner ? ", " + a.owner : ""})${a.saw ? "\n             saw: " + a.saw : ""}${a.falseDone ? `\n             said done ${a.falseDone}x when it was not` : ""}`;
+const wholes = (d) => [...new Set(d.asks.filter((a) => a.of && a.state !== "dropped").map((a) => a.of))].map((w) => { const p = d.asks.filter((a) => a.of === w && a.state !== "dropped"), n = p.filter((a) => a.state === "works").length;
+  return `${n === p.length ? "ALL SEEN  " : "NOT WHOLE "} ${w}: ${n} of ${p.length} seen working${n === p.length ? "" : ", left: " + p.filter((a) => a.state !== "works").map((a) => "#" + a.id).join(" ")}`; });
 const open = (d) => d.asks.filter((a) => !["works", "dropped"].includes(a.state)).sort((a, b) => a.asked.localeCompare(b.asked));
 const get = (d, id) => d.asks.find((a) => a.id === Number(String(id).replace("#", ""))) || die(`No ask #${id}`);
 async function run(a) {
@@ -214,6 +216,14 @@ ${badge(sum)}`);
   },
   ask({ pos, opt }) {
     const text = pos.join(" ").trim(); if (!text) die('avd ask "<what you want>" --check "file:report.md | newer 1d"');
+    if (opt.parts) { // a list of 16 things is 16 asks: each needs its own proof, and none can hide behind the others
+      if (typeof opt.parts !== "string" || !existsSync(opt.parts)) die('avd ask "<the whole>" --parts list.md   one part per line: - what => check');
+      const parts = readFileSync(opt.parts, "utf8").split(/\r?\n/).map((l) => /^\s*(?:[-*]|\d+[.)])\s+(?:\[.\]\s+)?(.+)$/.exec(l)?.[1]).filter(Boolean).map((l) => l.split(/\s+=>\s+/));
+      if (!parts.length) die("No parts found. One per line: - what => check"); const bad = parts.find((x) => x[1] && !parseCheck(x[1])); if (bad) die(`Check not understood: ${bad[1]}`);
+      const d = load(), at = opt.date ? new Date(opt.date).toISOString() : now(); let id = Math.max(0, ...d.asks.map((x) => x.id));
+      for (const [t, c] of parts) d.asks.push({ id: ++id, text: t, of: text, asked: at, owner: opt.owner || null, check: c || null, state: c ? "new" : "no-proof" });
+      save(d); const none = parts.filter((x) => !x[1]).length; return console.log(`${text}: ${parts.length} parts written down, ${none} without a way to see them. Written down is not done: avd check`);
+    }
     if (opt.check !== undefined && !parseCheck(opt.check)) die("Check not understood. Use cmd:, file:, files: or url: (avd help)");
     const d = load(), a = { id: Math.max(0, ...d.asks.map((x) => x.id)) + 1, text, asked: opt.date ? new Date(opt.date).toISOString() : now(), owner: opt.owner || null, check: opt.check || null, state: opt.check ? "new" : "no-proof" };
     d.asks.push(a); save(d); console.log(line(a));
@@ -227,7 +237,7 @@ ${badge(sum)}`);
     const d = load(); for (const a of d.asks) if (a.state !== "dropped") await run(a);
     d.looked = now(); save(d); const o = open(d);
     if (opt.json) console.log(JSON.stringify({ asked: d.asks.length, open: o }, null, 2));
-    else { const w = d.asks.filter((a) => a.state === "works").length; console.log(`Asked ${d.asks.filter((a) => a.state !== "dropped").length}, seen working ${w}, open ${o.length}${o.length ? "\n\n" + o.map(line).join("\n") : ""}`); }
+    else { const w = d.asks.filter((a) => a.state === "works").length; console.log(`Asked ${d.asks.filter((a) => a.state !== "dropped").length}, seen working ${w}, open ${o.length}${wholes(d).map((x) => "\n" + x).join("")}${o.length ? "\n\n" + o.map(line).join("\n") : ""}`); }
     if (o.length) process.exitCode = 1;
   },
   list({ opt }) { const d = load(), l = opt.all ? d.asks : open(d); console.log(l.length ? l.map(line).join("\n") : "Nothing open."); },
@@ -243,6 +253,7 @@ ${badge(sum)}`);
   avd scan [--days 30]                      your own history: how often was "done" said without looking
   avd init                                  list, instructions and skills in this project  (--ci: a daily look on GitHub)
   avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05)
+  avd ask "<the whole>" --parts list.md     a list: every line is its own ask (- what => check), none can hide
   avd check                                 look at the world; exit 1 while anything is open  (--json)
   avd done <id> [--by <agent>]              an agent's claim, tested at once; false ones are counted
   avd list [--all]     avd prove <id> "<check>"     avd drop <id> --why "<reason>"     avd brief

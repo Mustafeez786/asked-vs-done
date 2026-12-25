@@ -45,6 +45,20 @@ NO PROOF   #4 Backup answers when the main AI is off  (asked 5d ago)
              saw: nobody said how to see it: avd prove 4 "<check>"
 ```
 
+**Gave it a list?** A list of 16 rules is 16 asks. One file, one line each, and none can hide behind the others:
+
+```bash
+npx --yes github:Mustafeez786/asked-vs-done ask "The rules for our site" --parts rules.md
+```
+
+```markdown
+- Every page opens => cmd:node check-links.js
+- One comparison a day => file:notes/compare.md | newer 1d
+- Easy to read
+```
+
+`check` then says `NOT WHOLE  The rules for our site: 2 of 3 seen working, left: #3`. A line without a check stays open, because nobody can see it yet.
+
 No dependencies, no account, no server.
 
 ## The same need in every project
@@ -115,7 +129,7 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 ## The lessons
 
-[Twelve short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
+[Thirteen short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
 
 ## Did it find something?
 
