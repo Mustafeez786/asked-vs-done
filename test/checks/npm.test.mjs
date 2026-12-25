@@ -21,7 +21,7 @@ test("npm: named version present is green", async () => {
   stubFetch(async () => ({ ok: true, status: 200, json: async () => meta }));
   try {
     const result = await npm.look(
-      { at: "some-package", options: { version: "1.2.3" } },
+      { at: "some-package", version: "1.2.3" },
       {},
     );
     assert.equal(result.ok, true);
@@ -35,7 +35,7 @@ test("npm: missing version is red and shows newest seen", async () => {
   stubFetch(async () => ({ ok: true, status: 200, json: async () => meta }));
   try {
     const result = await npm.look(
-      { at: "some-package", options: { version: "2.0.0" } },
+      { at: "some-package", version: "2.0.0" },
       {},
     );
     assert.equal(result.ok, false);
