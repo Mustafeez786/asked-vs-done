@@ -40,6 +40,10 @@ export function parseCheck(c) {
   }
   return o;
 }
+export function exhibit(t) {
+  const m = /^---\r?\n([\s\S]+?)\r?\n---\r?\n([\s\S]+?)\r?\n\s*Check: `([^`]+)`\s*$/.exec(t); if (!m) return null;
+  return { ...Object.fromEntries(m[1].split(/\r?\n/).map((l) => /^(\w+):\s*(.*)$/.exec(l)?.slice(1)).filter(Boolean)), story: m[2].trim(), check: m[3] };
+}
 export async function look(c, root = ROOT) {
   const p = parseCheck(c);
   try { return await CHECKS[p.type].look(p, { root, span }); } catch (e) { return { ok: false, saw: String(e.cause?.code || e.message).slice(0, 160) }; }
@@ -160,7 +164,9 @@ To show others (numbers only):
 ${card(sum, d)}
 ------------------------------
 Badge for your README:
-${badge(sum)}`);
+${badge(sum)}
+
+Is one of them funny? It belongs in the Museum of Done:  https://github.com/Mustafeez786/asked-vs-done/tree/main/museum`);
   },
   init({ opt }) { // every agent that reads project instructions or skills finds them, whoever made it
     save(load()); const put = (x, t) => { mkdirSync(dirname(join(ROOT, x)), { recursive: true }); writeFileSync(join(ROOT, x), t); };
@@ -209,6 +215,11 @@ ${badge(sum)}`);
     if (!existsSync(FILE)) return; const o = open(load()); if (!o.length) return;
     console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx --yes github:Mustafeez786/asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx --yes github:Mustafeez786/asked-vs-done list` : ""));
   },
+  museum({ opt }) { // what an AI called done, sent in by the people it happened to
+    const all = readdirSync(join(HERE, "museum")).filter((f) => f !== "README.md").map((f) => exhibit(readFileSync(join(HERE, "museum", f), "utf8")));
+    for (const x of opt.all ? all : [all[Math.floor(Math.random() * all.length)]]) console.log(`\n  "${x.said}"\n   ${x.truth}\n\n${x.story}\n\n  Would have caught it:  ${x.check}\n  ${x.ai}, given by @${x.by}`);
+    console.log(`\nThe Museum of Done, ${all.length} exhibits. Yours: https://github.com/Mustafeez786/asked-vs-done/tree/main/museum`);
+  },
   help() {
     console.log(`asked-vs-done: what you asked for, closed only by proof
 
@@ -220,6 +231,7 @@ ${badge(sum)}`);
   avd check                                 look at the world; exit 1 while anything is open  (--json)
   avd done <id> [--by <agent>]              an agent's claim, tested at once; false ones are counted
   avd list [--all]     avd prove <id> "<check>"     avd drop <id> --why "<reason>"     avd brief
+  avd museum [--all]                        things an AI called done, and what would have caught them
 
 Checks
 ${Object.values(CHECKS).map((c) => "  " + c.help[0].padEnd(48) + c.help[1]).join("\n")}`);

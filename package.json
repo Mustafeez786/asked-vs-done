@@ -1,10 +1,10 @@
 {
   "name": "asked-vs-done",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Your agents say done. This checks whether it happened. A ledger of what you asked for, closed only by proof, plus practical skills for running AI agent teams.",
   "type": "module",
   "bin": { "asked-vs-done": "cli/avd.js", "avd": "cli/avd.js" },
-  "files": ["CHAT.md", "cli", "checks", "readers", "skills", "lessons", "hooks", ".claude-plugin"],
+  "files": ["CHAT.md", "cli", "checks", "readers", "museum", "skills", "lessons", "hooks", ".claude-plugin"],
   "scripts": { "test": "node --test", "plugin": "node tools/build-plugin.mjs" },
   "engines": { "node": ">=18" },
   "keywords": ["ai-agents", "claude", "claude-code", "codex", "cursor", "agents-md", "agent-skills", "verification", "autonomous-agents", "monitoring"],
