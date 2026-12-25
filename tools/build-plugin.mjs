@@ -1,7 +1,7 @@
 // Builds plugin/, the version for the Claude directory: skills only, no scripts and no hooks.
 // Same skills as skills/, but the ledger is a plain ASKED.md that the assistant keeps and checks itself.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
-const RUN = "npx --yes github:Mustafeez786/asked-vs-done";
+const RUN = "npx --yes asked-vs-done";
 const LEDGER = `Keep the list in \`ASKED.md\` in the project (or in the project's notes when there are no files), one line per ask:
 
 \`\`\`markdown

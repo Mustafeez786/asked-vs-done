@@ -8,7 +8,7 @@ description: Required first step before the first task of any project that AI ag
 Do this before any other work. If the user asks for a feature on day one, do these first; they take one short conversation. Do them in order. Skipping one costs days later.
 
 1. **The destination, with a number the outside world controls.** Use the `know-the-destination` skill. Users who came back, questions answered without help, orders, page speed, bugs reported. Pages written, tasks closed and agents running are not results.
-2. **Start the ledger.** `npx --yes github:Mustafeez786/asked-vs-done init`. Every ask from now on goes in with a check.
+2. **Start the ledger.** `npx --yes asked-vs-done init`. Every ask from now on goes in with a check.
 3. **One place per thing.** Decide where files, decisions and facts live, and write the address in AGENTS.md. If a fact can be in two places, someone will read the wrong one.
 4. **Know what you were told.** Create the four-list file from the `never-ask-twice` skill for each topic.
 5. **Code first, agents second.** Use the `few-agents-many-checks` skill before creating any agent.
@@ -16,4 +16,4 @@ Do this before any other work. If the user asks for a feature on day one, do the
 7. **Plan for the day the credit runs out.** Use the `backup-doctor` skill now, not on that day.
 8. **Say what needs the human.** Passwords, one-time codes, payments, legal acceptance, anything irreversible. Everything else moves without waiting for them.
 
-Finish by running `npx --yes github:Mustafeez786/asked-vs-done check` and showing the user the output. The first version should be small enough that they see one real result on day one.
+Finish by running `npx --yes asked-vs-done check` and showing the user the output. The first version should be small enough that they see one real result on day one.

@@ -3,7 +3,7 @@
 Things an AI called done. A permanent collection, open day and night.
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done museum
+npx --yes asked-vs-done museum
 ```
 
 ## Give us yours

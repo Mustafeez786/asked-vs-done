@@ -11,7 +11,7 @@ A written rule is not a working thing. A folder that was created is not a folder
 Record it in their words, with a check that looks at the outcome:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done ask "Every feature has a page in the docs" --check "files:docs | min 5 | newer 30d"
+npx --yes asked-vs-done ask "Every feature has a page in the docs" --check "files:docs | min 5 | newer 30d"
 ```
 
 Choose the check that would fail in the way this could really fail:
@@ -31,7 +31,7 @@ No idea how to see it? Record it without a check. It shows as NO PROOF, which is
 Writing them down is not doing them. Put one per line in a file as `- what => check` and record them with `ask "<the whole>" --parts <file>`. Then say "2 of 16 seen working", never "all 16 are in". Say it without being asked: people hear "added" as "done". For what is left, name who finishes it and when, and look again after that.
 
 ## Before you say "done"
-Run `npx --yes github:Mustafeez786/asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
+Run `npx --yes asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
 
 ## When the user says "we already discussed this"
 They are usually right. Do an audit:

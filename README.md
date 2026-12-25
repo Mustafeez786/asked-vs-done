@@ -3,7 +3,7 @@
 **Your AI says "done". Did it look at its own work?** See your number in ten seconds:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done
+npx --yes asked-vs-done
 ```
 
 ![Result on 28 real sessions: 49 times finished work was handed over, 16 times the result was never looked at](docs/result.svg)
@@ -30,7 +30,7 @@ All true, each with the check that would have caught it. **Has your AI said "don
 In your project folder, before the first task:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done init
+npx --yes asked-vs-done init
 ```
 
 Then talk to your AI as you always do. It finds the instructions, asks where you want to go, writes down what you ask for and adds a way to see it. After `init`, the first command shows what is really done in this project.
@@ -46,7 +46,7 @@ npx skills add Mustafeez786/asked-vs-done
 Now every thing you ask for has a check. An item closes only when the check sees the result, and it opens again when the result stops being there. An agent's report never closes anything.
 
 ```console
-$ npx --yes github:Mustafeez786/asked-vs-done check
+$ npx --yes asked-vs-done check
 Asked 4, seen working 1, open 3
 
 NOT DONE   #1 Every feature has a page in the docs  (asked 19d ago)
@@ -61,7 +61,7 @@ NO PROOF   #4 Backup answers when the main AI is off  (asked 5d ago)
 **Gave it a list?** A list of 16 rules is 16 asks. One file, one line each, and none can hide behind the others:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done ask "The rules for our site" --parts rules.md
+npx --yes asked-vs-done ask "The rules for our site" --parts rules.md
 ```
 
 ```markdown
@@ -87,7 +87,7 @@ No dependencies, no account, no server.
 
 ## It does not spend your AI credit
 
-The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx --yes github:Mustafeez786/asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
+The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx --yes asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
 
 ## Works with the AI you have, and the next one
 
