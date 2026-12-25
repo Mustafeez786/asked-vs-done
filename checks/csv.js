@@ -28,14 +28,14 @@ export default {
   options: ['min', 'has'],
   help: ['csv:path | min N | has COLUMN', 'the CSV at path has at least N data rows (default 1) and, if given, that column'],
 
-  async look({ at, min, has }, { root, span }) {
+  async look({ at, min, has }, { root }) {
     let text;
     try {
       text = await readFile(join(root, at), 'utf8');
     } catch (e) {
       return { ok: false, saw: `${at} could not be read (${e.code || e.message})` };
     }
-    const table = rows(text);
+    const table = rows(text.replace(/^\uFEFF/, ''));
     if (!table.length) return { ok: false, saw: `${at} is empty, no header row` };
     const header = table[0].map((v) => v.trim());
     const count = table.length - 1;
@@ -46,6 +46,6 @@ export default {
       return { ok: false, saw: `min "${min}" is not a whole number of rows` };
     if (count < want)
       return { ok: false, saw: `${at} has ${count} data row${count === 1 ? '' : 's'}, wanted at least ${want}` };
-    return { ok: true, saw: `${span(count)} data row${count === 1 ? '' : 's'} in ${at}${has ? `, with a "${has.trim()}" column` : ''}` };
+    return { ok: true, saw: `${count} data row${count === 1 ? '' : 's'} in ${at}${has ? `, with a "${has.trim()}" column` : ''}` };
   },
 };
