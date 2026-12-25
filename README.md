@@ -6,7 +6,13 @@
 npx --yes asked-vs-done
 ```
 
-![Result on 28 real sessions: 49 times finished work was handed over, 16 times the result was never looked at](docs/result.svg)
+**Want the receipt?** One picture, numbers only, ready to show others:
+
+```bash
+npx --yes github:Mustafeez786/asked-vs-done receipt
+```
+
+<img src="docs/receipt.png" width="420" alt="A till receipt from an AI. Work handed over as finished: 49. It never looked: 16. It also said Perfect 88 times. No refunds.">
 
 That is a real result: 28 [public Claude Code sessions](https://github.com/daaain/claude-code-log/tree/main/test/test_data/real_projects) of one developer. In a third of the cases nothing was run, tested or opened after the last change, and he was the first to find out whether it worked. All 16 were read by hand to make sure.
 
