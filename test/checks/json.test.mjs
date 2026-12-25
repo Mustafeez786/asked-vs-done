@@ -53,3 +53,12 @@ test("json: a missing file is said plainly", () => {
   assert.equal(r.ok, false);
   assert.match(r.saw, /does not exist/);
 });
+
+
+test("json: min does not count the letters of a string", () => {
+  const root = box();
+  write(root, "data/prices.json", { items: "abcdefghij" });
+  const r = look(root, { at: "data/prices.json", has: "items", min: "10" });
+  assert.equal(r.ok, false);
+  assert.match(r.saw, /no list/);
+});
