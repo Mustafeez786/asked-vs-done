@@ -2,11 +2,11 @@
 // No token, no publish: one public registry read. No network is `blind`,
 // never red - offline must not look like "not released".
 export default {
-  options: ["version"],
+  options: { version: "" },
   help: ["npm:package | version 1.2.3", "the release is really out"],
-  async look({ at, options }) {
-    const name = (at || "").trim();
-    const wanted = options.version;
+  async look(claim) {
+    const name = (claim.at || "").trim();
+    const wanted = claim.options.version;
     if (!name) return { ok: false, saw: "no package named" };
     let response;
     try {
@@ -16,20 +16,21 @@ export default {
       );
     } catch (error) {
       return {
-        blind: "could not reach the npm registry (" + error.message + ")",
+        blind: true,
+        saw: "could not reach the npm registry (" + error.message + ")",
       };
     }
     if (response.status === 404) {
       return { ok: false, saw: name + " is not on npm" };
     }
     if (!response.ok) {
-      return { blind: "npm registry answered " + response.status };
+      return { blind: true, saw: "npm registry answered " + response.status };
     }
     let meta;
     try {
       meta = await response.json();
     } catch {
-      return { blind: "npm registry sent unreadable metadata" };
+      return { blind: true, saw: "npm registry sent unreadable metadata" };
     }
     const versions = Object.keys(meta.versions || {});
     const latest = meta["dist-tags"]?.latest || versions.at(-1);
@@ -41,8 +42,7 @@ export default {
     }
     return {
       ok: false,
-      saw:
-        name + "@" + wanted + " is not on npm; newest seen is " + latest,
+      saw: name + "@" + wanted + " is not on npm; newest seen is " + latest,
     };
   },
 };
