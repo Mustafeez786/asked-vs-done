@@ -1,9 +1,5 @@
-import { readFileSync, statSync } from 'node:fs';
-import { join, isAbsolute } from 'node:path';
-
-export const about = 'a CSV table really has rows';
-export const options = ['min', 'has'];
-export const example = 'csv:export/orders.csv | min 100 | has email';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 function rows(text) {
   const out = [];
@@ -28,23 +24,28 @@ function rows(text) {
   return out;
 }
 
-export function look({ at, min, has }, { root }) {
-  const path = isAbsolute(at) ? at : join(root, at);
-  let text;
-  try {
-    if (!statSync(path).isFile()) return { ok: false, detail: `${at} is not a file` };
-    text = readFileSync(path, 'utf8');
-  } catch { return { ok: false, detail: `${at} is not there` }; }
-  const table = rows(text);
-  if (!table.length) return { ok: false, detail: `${at} is empty, no header row` };
-  const header = table[0].map((v) => v.trim());
-  const count = table.length - 1;
-  if (has && !header.includes(has.trim()))
-    return { ok: false, detail: `${at} has no "${has.trim()}" column (header: ${header.join(', ')})` };
-  const want = min === undefined ? 1 : Number(min);
-  if (!Number.isInteger(want) || want < 0)
-    return { ok: false, detail: `min "${min}" is not a whole number of rows` };
-  if (count < want)
-    return { ok: false, detail: `${at} has ${count} data row${count === 1 ? '' : 's'}, wanted at least ${want}` };
-  return { ok: true, detail: `${at} has ${count} data row${count === 1 ? '' : 's'}${has ? ` and a "${has.trim()}" column` : ''}` };
-}
+export default {
+  options: ['min', 'has'],
+  help: 'csv:path | min N | has COLUMN -- the CSV at path has at least N data rows (default 1) and, if given, that column',
+
+  async look({ at, min, has }, { root, span }) {
+    let text;
+    try {
+      text = await readFile(join(root, at), 'utf8');
+    } catch (e) {
+      return { ok: false, saw: `${at} could not be read (${e.code || e.message})` };
+    }
+    const table = rows(text);
+    if (!table.length) return { ok: false, saw: `${at} is empty, no header row` };
+    const header = table[0].map((v) => v.trim());
+    const count = table.length - 1;
+    if (has && !header.includes(has.trim()))
+      return { ok: false, saw: `${at} has no "${has.trim()}" column (header: ${header.join(', ')})` };
+    const want = min === undefined ? 1 : Number(min);
+    if (!Number.isInteger(want) || want < 0)
+      return { ok: false, saw: `min "${min}" is not a whole number of rows` };
+    if (count < want)
+      return { ok: false, saw: `${at} has ${count} data row${count === 1 ? '' : 's'}, wanted at least ${want}` };
+    return { ok: true, saw: `${span(count)} data row${count === 1 ? '' : 's'} in ${at}${has ? `, with a "${has.trim()}" column` : ''}` };
+  },
+};
