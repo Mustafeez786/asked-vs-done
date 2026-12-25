@@ -41,7 +41,7 @@ Then one sentence: "Start with this one, because ...". Free and already paid too
 
 ## 5. Close the first gap now
 Set it up as far as you can without a login or payment, use it once on real work, and record it with a check that it is really in use:
-`npx --yes github:Mustafeez786/asked-vs-done ask "Captions are made by the tool, not by hand" --check "files:captions | min 1 | newer 14d"`
+`npx --yes asked-vs-done ask "Captions are made by the tool, not by hand" --check "files:captions | min 1 | newer 14d"`
 
 Look again once a month, or when the work changes.
 

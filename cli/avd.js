@@ -65,11 +65,11 @@ async function run(a) {
 }
 const BLOCK = `<!-- asked-vs-done -->
 ## Asked vs done
-- When the user asks for something to exist or to keep happening, record it: \`npx --yes github:Mustafeez786/asked-vs-done ask "<their words>" --check "<how to see it>"\`.
+- When the user asks for something to exist or to keep happening, record it: \`npx --yes asked-vs-done ask "<their words>" --check "<how to see it>"\`.
 - Know the user's final goal (skill know-the-destination) and say which part of it a task moves.
 - The user's words may be rough. Work out the aim, say your reading in one line, then do the best version of it. Ask first only if a wrong guess is costly or cannot be undone.
 - Before starting, pick the best tool: what exists, then plain code, then an official connector or API, then a trusted plugin. Browser only if none of these can do it. Tell the user about a better way they may not know, and once per project use the what-am-i-missing skill.
-- Never tell the user it is done from memory or from another agent's report. Run \`npx --yes github:Mustafeez786/asked-vs-done check\` and quote what it saw.
+- Never tell the user it is done from memory or from another agent's report. Run \`npx --yes asked-vs-done check\` and quote what it saw.
 - Only the user drops an ask. Never weaken a check to make it pass.
 <!-- /asked-vs-done -->
 `;
@@ -113,7 +113,7 @@ export function count(steps) {
 
 // The part people may show to others: numbers only, nothing from the project.
 export const card = (s, d) => { const bad = Math.round((100 * s.blind) / s.handed), n = Math.round(bad / 10);
-  return `My AI handed me finished work ${s.handed} times in ${d} days.\n${s.blind} times it never looked at the result (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx github:Mustafeez786/asked-vs-done`; };
+  return `My AI handed me finished work ${s.handed} times in ${d} days.\n${s.blind} times it never looked at the result (${bad}%).\n${"\u{1F7E9}".repeat(10 - n)}${"\u{1F7E5}".repeat(n)}\nWhat does yours say?  npx asked-vs-done`; };
 // For a README. A picture address with the numbers in it, nothing else.
 export const badge = (s) => { const ok = 100 - Math.round((100 * s.blind) / s.handed);
   return `[![AI work looked at before done](https://img.shields.io/badge/AI_work-${ok}%25_looked_at-${ok >= 80 ? "brightgreen" : ok >= 50 ? "yellow" : "red"})](https://github.com/Mustafeez786/asked-vs-done)`; };
@@ -131,10 +131,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes github:Mustafeez786/asked-vs-done check
+      - run: npx --yes asked-vs-done check
 `;
 
-const RUN = "npx --yes github:Mustafeez786/asked-vs-done";
+const RUN = "npx --yes asked-vs-done";
 const CMD = {
   scan({ opt }) {
     const d = Number(opt.days || 30), since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, handed: 0, blind: 0, told: 0, again: 0, tools: [], examples: [] };
@@ -181,7 +181,7 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
     let n = 0; const all = readdirSync(join(HERE, "skills"));
     for (const to of [".agents/skills", ".claude/skills"]) for (const k of all) if (!has(`${to}/${k}`)) { cpSync(join(HERE, "skills", k), join(ROOT, to, k), { recursive: true }); n++; }
     if (opt.ci && !has(".github/workflows/asked-vs-done.yml")) { put(".github/workflows/asked-vs-done.yml", CI); wrote.push(".github/workflows/asked-vs-done.yml"); }
-    console.log(`Ready. Now just work with your AI as you always do; it writes down what you ask for.\n\nSee what is really done, any time:  npx --yes github:Mustafeez786/asked-vs-done\n\nWritten: ${wrote.join(", ") || "nothing new"}; ${all.length} skills${n ? "" : " (already there)"}; .asked/asks.json`);
+    console.log(`Ready. Now just work with your AI as you always do; it writes down what you ask for.\n\nSee what is really done, any time:  npx --yes asked-vs-done\n\nWritten: ${wrote.join(", ") || "nothing new"}; ${all.length} skills${n ? "" : " (already there)"}; .asked/asks.json`);
   },
   ask({ pos, opt }) {
     const text = pos.join(" ").trim(); if (!text) die('avd ask "<what you want>" --check "file:report.md | newer 1d"');
@@ -213,7 +213,7 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
   drop({ pos, opt }) { if (typeof opt.why !== "string") die('avd drop <id> --why "<the user\'s reason>"'); const d = load(), a = get(d, pos[0]); a.state = "dropped"; a.why = opt.why; save(d); console.log(line(a)); },
   brief() { // for a session-start hook: silent when there is nothing to say
     if (!existsSync(FILE)) return; const o = open(load()); if (!o.length) return;
-    console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx --yes github:Mustafeez786/asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx --yes github:Mustafeez786/asked-vs-done list` : ""));
+    console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx --yes asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx --yes asked-vs-done list` : ""));
   },
   museum({ opt }) { // what an AI called done, sent in by the people it happened to
     const all = readdirSync(join(HERE, "museum")).filter((f) => f !== "README.md").map((f) => exhibit(readFileSync(join(HERE, "museum", f), "utf8")));

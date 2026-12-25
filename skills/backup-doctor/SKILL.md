@@ -22,4 +22,4 @@ One provider means one point of failure. When the limit is reached, everything s
 
 Before sending private data to a free tier, read whether it may keep prompts, and remove names and numbers if it may.
 
-**Rehearse it.** Turn the main AI off for one hour on a normal day. A backup that was never used is another written rule. Record it: `npx --yes github:Mustafeez786/asked-vs-done ask "Backup answers when the main AI is off" --check "file:backup-drill.md | newer 31d"`.
+**Rehearse it.** Turn the main AI off for one hour on a normal day. A backup that was never used is another written rule. Record it: `npx --yes asked-vs-done ask "Backup answers when the main AI is off" --check "file:backup-drill.md | newer 31d"`.
