@@ -84,7 +84,7 @@ It is tied to no AI. The instructions are plain text in the places coding agents
 - **A chat without a terminal**, such as ChatGPT: paste [CHAT.md](CHAT.md) into the project's instructions.
 - **No AI at all**: it is a command line tool.
 
-So far it has been tried with Claude Code. Reading Codex history is new and tested only on made-up files. If something is off with your agent, open an issue with its name. Other AI histories are the most wanted contribution.
+So far it has been tried with Claude Code. Reading Codex history is new and tested only on made-up files. If something is off with your agent, open an issue with its name. **Is your AI tool missing? It is one small file:** [how to add it](readers).
 
 Claude Code users can also take it as a plugin, which shows open asks at the start of each session:
 
@@ -101,6 +101,8 @@ Claude Code users can also take it as a plugin, which shows open asks at the sta
 | `files:docs \| min 3` | the folder is really filled |
 | `url:https://example.com/page \| contains Price` | the live page says it |
 | `cmd:npm test` | any command of yours exits 0 |
+
+Need another way to look? [A check is one small file](checks).
 
 `check` exits 1 while anything is open, so cron or CI can run it. `cmd:` checks run commands from `.asked/asks.json`, so review that file in pull requests as you would a script.
 
@@ -135,7 +137,18 @@ Those look at one task at the moment it ends, and you should use them too. This 
 
 Show your number, or give the command to one person whose AI also says "done". That is the only way others hear of it.
 
-## Add your lesson
+## Add something of yours
+
+Three things are made so that one small file is enough, and the tests tell you if it fits:
+
+| You use | You can add |
+|---|---|
+| an AI tool that is not read yet | [a reader](readers) |
+| a kind of result that no check can see | [a check](checks) |
+| a hard-won lesson | [a lesson](lessons) |
+
+Open work with a clear end is under [good first issue](https://github.com/Mustafeez786/asked-vs-done/labels/good%20first%20issue). First pull request ever? Welcome, say so and you get help.
+
 
 If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.md): one short file about something from your own work, written so that it fits any project, with the check that would have caught it.
 

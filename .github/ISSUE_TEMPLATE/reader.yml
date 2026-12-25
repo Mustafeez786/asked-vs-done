@@ -1,0 +1,13 @@
+name: My AI tool is not read
+description: Ask for a reader, or say that you want to write one
+labels: [reader]
+body:
+  - type: input
+    attributes: { label: Which tool and version? }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Where does it keep its history, and what does a line look like?
+      description: Make up the content. Never paste a real history, it holds private work.
+  - type: checkboxes
+    attributes: { label: Will you write it?, options: [{ label: "Yes, I would like to try" }] }

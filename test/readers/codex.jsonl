@@ -1,0 +1,8 @@
+{"timestamp": "2026-12-01T10:00:00Z", "type": "session_meta", "payload": {}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "event_msg", "payload": {"type": "user_message", "message": "Fix the login"}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "input": "*** Begin Patch\n*** Update File: login.js\n*** End Patch"}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "response_item", "payload": {"type": "function_call", "name": "shell", "arguments": "{\"command\":[\"bash\",\"-lc\",\"npm test\"]}"}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Fixed, the tests pass."}]}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "event_msg", "payload": {"type": "user_message", "message": "Make the button blue"}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "input": "*** Begin Patch\n*** Update File: button.css\n*** End Patch"}}
+{"timestamp": "2026-12-01T10:00:00Z", "type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "The button is blue now."}]}}
