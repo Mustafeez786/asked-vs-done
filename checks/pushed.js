@@ -14,20 +14,20 @@ function git(root, args) {
 const count = (text) => text.split("\n").filter(Boolean).length;
 
 export default {
-  options: [],
+  options: {},
   help: ["pushed:", "the work is committed and pushed, with nothing left only on this computer"],
-  async look(claim, { root }) {
-    const at = claim.at ? join(root, claim.at) : root;
-    const status = await git(at, ["status", "--porcelain"]);
+  async look({ at }, { root }) {
+    const dir = at ? join(root, at) : root;
+    const status = await git(dir, ["status", "--porcelain"]);
     if (status === null) {
       return { ok: false, saw: "not a git repository (or git is not available)" };
     }
     const dirty = count(status);
-    let ahead = await git(at, ["rev-list", "--count", "@{upstream}..HEAD"]);
+    let ahead = await git(dir, ["rev-list", "--count", "@{upstream}..HEAD"]);
     let upstream = "upstream";
     if (ahead === null) {
       // No upstream configured: count commits no remote branch contains.
-      ahead = await git(at, ["rev-list", "--count", "HEAD", "--not", "--remotes"]);
+      ahead = await git(dir, ["rev-list", "--count", "HEAD", "--not", "--remotes"]);
       upstream = "any remote branch";
     }
     if (ahead === null) {
