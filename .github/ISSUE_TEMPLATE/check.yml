@@ -1,0 +1,9 @@
+name: A result that no check can see
+description: Something was called done and none of the checks could have caught it
+labels: [check]
+body:
+  - type: textarea
+    attributes: { label: "What was asked for, and what was really there?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "How would you write the check?", placeholder: "json:data.json | has total" }

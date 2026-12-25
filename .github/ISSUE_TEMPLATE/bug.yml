@@ -1,0 +1,9 @@
+name: Something is wrong
+description: A crash, a wrong count, a check that says the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What did you run, what did you see, what did you expect?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: "System and Node version" }
