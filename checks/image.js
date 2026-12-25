@@ -20,7 +20,7 @@ function size(b) {
 
 export default {
   options: ['min'],
-  help: 'image:path | min 1200 -- the picture at path opens as PNG/JPEG/WebP and is at least min pixels wide',
+  help: ['image:path | min 1200', 'the picture at path opens as PNG/JPEG/WebP and is at least min pixels wide'],
 
   async look({ at, min }, { root, span }) {
     let buf;
