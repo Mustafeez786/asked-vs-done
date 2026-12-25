@@ -26,7 +26,7 @@ function rows(text) {
 
 export default {
   options: ['min', 'has'],
-  help: 'csv:path | min N | has COLUMN -- the CSV at path has at least N data rows (default 1) and, if given, that column',
+  help: ['csv:path | min N | has COLUMN', 'the CSV at path has at least N data rows (default 1) and, if given, that column'],
 
   async look({ at, min, has }, { root, span }) {
     let text;
