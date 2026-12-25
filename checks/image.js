@@ -15,6 +15,12 @@ function size(b) {
       i += 2 + len;
     }
   }
+  if (b.length >= 30 && b.toString('ascii', 12, 16) === 'VP8 ' && b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a)
+    return { kind: 'WebP', width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+  if (b.length >= 25 && b.toString('ascii', 12, 16) === 'VP8L' && b[20] === 0x2f) {
+    const bits = b.readUInt32LE(21);
+    return { kind: 'WebP', width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+  }
   return null;
 }
 
@@ -22,7 +28,7 @@ export default {
   options: ['min'],
   help: ['image:path | min 1200', 'the picture at path opens as PNG/JPEG/WebP and is at least min pixels wide'],
 
-  async look({ at, min }, { root, span }) {
+  async look({ at, min }, { root }) {
     let buf;
     try {
       buf = await readFile(join(root, at));
@@ -36,6 +42,6 @@ export default {
       return { ok: false, saw: `min "${min}" is not a whole number of pixels` };
     if (img.width < want)
       return { ok: false, saw: `${at} is a ${img.width}x${img.height} ${img.kind}, wanted at least ${want} pixels wide` };
-    return { ok: true, saw: `${at} is a ${span(img.width)}x${img.height} ${img.kind}` };
+    return { ok: true, saw: `${at} is a ${img.width}x${img.height} ${img.kind}` };
   },
 };
