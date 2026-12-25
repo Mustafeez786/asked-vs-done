@@ -12,6 +12,19 @@ That is a real result: 28 [public Claude Code sessions](https://github.com/daaai
 
 It reads your Claude Code or Codex history on your own computer. It sends nothing and changes nothing. It does not judge words, so it works in every language. The last lines hold numbers only, so you can show them to others.
 
+## The Museum of Done
+
+![Said: "Uploaded 1 file(s)." The page still said: drop your file here.](docs/museum.png)
+
+| It said | What was there |
+|---|---|
+| "Uploaded 1 file(s)." | The page still said: drop your file here. |
+| "SUCCEEDED" | The job ran every day. The report it should write was never there. |
+| "Received." | It was. Then it asked for something that was written in it. |
+| "Broken." | It was fine. The checker had no internet. |
+
+All true, each with the check that would have caught it. **Has your AI said "done" too? [Put it in the museum](https://github.com/Mustafeez786/asked-vs-done/new/main/museum?filename=give-it-a-name.md&value=---%0Asaid%3A%20All%20tests%20pass.%0Atruth%3A%20There%20were%20no%20tests.%0Aai%3A%20which%20AI%20it%20was%0Aby%3A%20your-github-name%0A---%0AWhat%20happened%2C%20in%20a%20few%20sentences.%20True%2C%20yours%2C%20and%20without%20names%2C%20companies%20or%20keys.%0A%0ACheck%3A%20%60cmd%3Anpm%20test%60%0A)**: two minutes, in the browser, nothing to install. [All exhibits](museum)
+
 ## Make it look every time
 
 In your project folder, before the first task:
@@ -139,13 +152,14 @@ Show your number, or give the command to one person whose AI also says "done". T
 
 ## Add something of yours
 
-Three things are made so that one small file is enough, and the tests tell you if it fits:
+Four things are made so that one small file is enough, and the tests tell you if it fits:
 
 | You use | You can add |
 |---|---|
 | an AI tool that is not read yet | [a reader](readers) |
 | a kind of result that no check can see | [a check](checks) |
 | a hard-won lesson | [a lesson](lessons) |
+| a good story | [an exhibit](museum) |
 
 Open work with a clear end is under [good first issue](https://github.com/Mustafeez786/asked-vs-done/labels/good%20first%20issue). First pull request ever? Welcome, say so and you get help.
 

@@ -13,6 +13,8 @@ node cli/avd.js help
 
 ## What you can add
 
+**An exhibit** for the [Museum of Done](museum): what your AI called done, what was really there, and the check that would have caught it. [Add it in the browser](https://github.com/Mustafeez786/asked-vs-done/new/main/museum?filename=give-it-a-name.md&value=---%0Asaid%3A%20All%20tests%20pass.%0Atruth%3A%20There%20were%20no%20tests.%0Aai%3A%20which%20AI%20it%20was%0Aby%3A%20your-github-name%0A---%0AWhat%20happened%2C%20in%20a%20few%20sentences.%20True%2C%20yours%2C%20and%20without%20names%2C%20companies%20or%20keys.%0A%0ACheck%3A%20%60cmd%3Anpm%20test%60%0A).
+
 **A reader** lets `scan` read the history of one more AI tool. One file in `readers/`, one made-up sample in `test/readers/`. [How](readers/README.md)
 
 **A check** is one more way to see that something is really there. One file in `checks/`, one test in `test/checks/`. Say which real failure the present checks could not see. [How](checks/README.md)

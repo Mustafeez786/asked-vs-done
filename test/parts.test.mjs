@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { count, parseCheck } from "../cli/avd.js";
+import { count, parseCheck, exhibit } from "../cli/avd.js";
 
 const HERE = dirname(dirname(fileURLToPath(import.meta.url)));
 const files = (dir) => readdirSync(join(HERE, dir)).filter((f) => /^[a-z][\w-]*\.js$/.test(f));
@@ -34,4 +34,20 @@ for (const f of files("readers")) test(`reader ${f}: has the right form and read
   const n = count(r.steps(readFileSync(sample, "utf8")));
   assert.deepEqual([n.turns, n.handed, n.blind], [2, 2, 1], "2 requests, 2 handed over, 1 without a look");
   onlyNode("readers", f);
+});
+
+for (const f of readdirSync(join(HERE, "museum")).filter((f) => f !== "README.md")) test(`museum ${f}: has the right form`, () => {
+  assert.match(f, /^[a-z0-9][a-z0-9-]*\.md$/, "file name: small letters and hyphens, ending in .md");
+  assert.notEqual(f, "give-it-a-name.md", "give the file a name of its own");
+  const x = exhibit(readFileSync(join(HERE, "museum", f), "utf8"));
+  assert(x, "copy the form of another exhibit: four lines between ---, the story, then Check: `...`");
+  assert(x.said?.length > 2 && x.said.length <= 100, "said: one line, up to 100 characters");
+  assert(x.truth?.length > 5 && x.truth.length <= 140, "truth: one line, up to 140 characters");
+  assert(x.ai && x.ai !== "which AI it was", "ai: which one it was, or \"a coding agent\"");
+  assert.match(x.by || "", /^[A-Za-z0-9-]{1,39}$/, "by: your GitHub name without @");
+  assert.notEqual(x.by, "your-github-name", "by: your GitHub name");
+  assert(!x.story.startsWith("What happened, in a few sentences"), "tell the story");
+  const words = x.story.split(/\s+/).length;
+  assert(words >= 12 && words <= 130, `the story has ${words} words, 12 to 130 fit on the plate`);
+  assert(parseCheck(x.check), "Check: one of the kinds that avd knows, for example `file:report.md | newer 1d`");
 });
