@@ -4,9 +4,9 @@
 export default {
   options: { version: "" },
   help: ["npm:package | version 1.2.3", "the release is really out"],
-  async look(claim) {
-    const name = (claim.at || "").trim();
-    const wanted = claim.options.version;
+  async look({ at, version: wanted }) {
+    const name = (at || "").trim();
+    
     if (!name) return { ok: false, saw: "no package named" };
     let response;
     try {
@@ -16,7 +16,7 @@ export default {
       );
     } catch (error) {
       return {
-        blind: true,
+        ok: false, blind: true,
         saw: "could not reach the npm registry (" + error.message + ")",
       };
     }
@@ -24,13 +24,13 @@ export default {
       return { ok: false, saw: name + " is not on npm" };
     }
     if (!response.ok) {
-      return { blind: true, saw: "npm registry answered " + response.status };
+      return { ok: false, blind: true, saw: "npm registry answered " + response.status };
     }
     let meta;
     try {
       meta = await response.json();
     } catch {
-      return { blind: true, saw: "npm registry sent unreadable metadata" };
+      return { ok: false, blind: true, saw: "npm registry sent unreadable metadata" };
     }
     const versions = Object.keys(meta.versions || {});
     const latest = meta["dist-tags"]?.latest || versions.at(-1);
