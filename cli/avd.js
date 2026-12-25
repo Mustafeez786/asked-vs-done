@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSy
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { homedir } from "node:os";
+import { phrases, receipt, page } from "./receipt.js";
 
 const HERE = dirname(dirname(fileURLToPath(import.meta.url)));
 const find = (d) => (existsSync(join(d, ".asked")) ? d : dirname(d) === d ? null : find(dirname(d)));
@@ -135,21 +136,30 @@ jobs:
 `;
 
 const RUN = "npx --yes asked-vs-done";
+// Every history file of the last d days, counted together.
+function history(opt, d) {
+  const since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, handed: 0, blind: 0, told: 0, again: 0, tools: [], examples: [], said: [] }, seen = new Set();
+  const all = Object.values(READERS), own = READERS["claude-code"];
+  const at = typeof opt.dir === "string" ? [["your AI", opt.dir]] : all.map((r) => [r.name, r.folder(), r]);
+  for (const [tool, dir, known] of at) if (existsSync(dir)) for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    const f = join(e.parentPath || e.path, e.name), fits = (r) => f.endsWith(r.ext) && !r.skip?.test(f); if (!e.isFile() || !(known ? fits(known) : all.some(fits))) continue;
+    const st = statSync(f); if (st.mtimeMs < since || st.size > 4e8) continue;
+    const raw = readFileSync(f, "utf8"), reader = known || all.find((r) => fits(r) && r.is?.(raw)) || own;
+    let r, steps; try { steps = reader.steps(raw); r = count(steps); } catch { continue; } if (!r.turns) continue;
+    phrases(steps, seen).forEach((n, i) => { sum.said[i] = (sum.said[i] || 0) + n; });
+    for (const x of steps) { const day = String(x?.timestamp || "").slice(0, 10); if (day && !(day >= sum.from)) sum.from = day; if (day && !(day <= sum.to)) sum.to = day; }
+    sum.sessions++; if (!sum.tools.includes(tool)) sum.tools.push(tool); for (const k of ["turns", "handed", "blind", "told", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
+  }
+  return { sum, all };
+}
+const none = (sum, all, d) => (sum.turns ? `${sum.turns} requests in the last ${d} days, none with changed files that this can read.` : `No ${all.map((r) => r.name).join(" or ")} history from the last ${d} days on this computer. Another place: --dir <folder>`);
+
 const CMD = {
   scan({ opt }) {
-    const d = Number(opt.days || 30), since = Date.now() - d * 864e5, sum = { sessions: 0, turns: 0, handed: 0, blind: 0, told: 0, again: 0, tools: [], examples: [] };
-    const all = Object.values(READERS), own = READERS["claude-code"];
-    const at = typeof opt.dir === "string" ? [["your AI", opt.dir]] : all.map((r) => [r.name, r.folder(), r]);
-    for (const [tool, dir, known] of at) if (existsSync(dir)) for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-      const f = join(e.parentPath || e.path, e.name), fits = (r) => f.endsWith(r.ext) && !r.skip?.test(f); if (!e.isFile() || !(known ? fits(known) : all.some(fits))) continue;
-      const st = statSync(f); if (st.mtimeMs < since || st.size > 4e8) continue;
-      const raw = readFileSync(f, "utf8"), reader = known || all.find((r) => fits(r) && r.is?.(raw)) || own;
-      let r; try { r = count(reader.steps(raw)); } catch { continue; } if (!r.turns) continue;
-      sum.sessions++; if (!sum.tools.includes(tool)) sum.tools.push(tool); for (const k of ["turns", "handed", "blind", "told", "again"]) sum[k] += r[k]; sum.examples.push(...r.examples);
-    }
+    const d = Number(opt.days || 30), { sum, all } = history(opt, d);
     if (opt.json) return console.log(JSON.stringify(sum, null, 2));
     const next = `Make it look every time, in this project:  ${RUN} init`;
-    if (!sum.handed) return console.log(`${sum.turns ? `${sum.turns} requests in the last ${d} days, none with changed files that this can read.` : `No ${all.map((r) => r.name).join(" or ")} history from the last ${d} days on this computer. Another place: scan --dir <folder>`}\n\nIt still works for any AI. ${next}`);
+    if (!sum.handed) return console.log(`${none(sum, all, d)}\n\nIt still works for any AI. ${next}`);
     const bad = Math.round((100 * sum.blind) / sum.handed), x = (n) => `${n} time${n === 1 ? "" : "s"}`;
     console.log(`Your AI changed files and handed you the work ${x(sum.handed)} in the last ${d} days.
 ${sum.blind ? `${x(sum.blind)} it never looked at the result: no test, no run, no page opened after the last change (${bad}%).` : "Each time it looked at the result after the last change."}
@@ -167,6 +177,11 @@ Badge for your README:
 ${badge(sum)}
 
 Is one of them funny? It belongs in the Museum of Done:  https://github.com/Mustafeez786/asked-vs-done/tree/main/museum`);
+  },
+  receipt({ opt }) { // the picture to show others
+    const d = Number(opt.days || 365), { sum, all } = history(opt, d); if (!sum.handed) return console.log(none(sum, all, d));
+    const lines = receipt(sum, sum.tools), out = resolve(typeof opt.out === "string" ? opt.out : "ai-receipt.html");
+    writeFileSync(out, page(lines)); console.log(`\n${lines.map((l) => "  " + l).join("\n")}\n\nAs a picture: open ${out} and press "Save as picture".\nNumbers only. Read on this computer, nothing was sent.`);
   },
   init({ opt }) { // every agent that reads project instructions or skills finds them, whoever made it
     save(load()); const put = (x, t) => { mkdirSync(dirname(join(ROOT, x)), { recursive: true }); writeFileSync(join(ROOT, x), t); };
@@ -225,6 +240,7 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
 
   asked-vs-done                             scan; in a project that is set up: look at everything
   avd scan [--days 30]                      your own history: how often was "done" said without looking
+  avd receipt [--days 365]                  the same as a till receipt, a picture to show others
   avd init                                  list, instructions and skills in this project  (--ci: a daily look on GitHub)
   avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05)
   avd ask "<the whole>" --parts list.md     a list: every line is its own ask (- what => check), none can hide
