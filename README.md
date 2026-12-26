@@ -9,7 +9,7 @@ npx --yes asked-vs-done
 **Want the receipt?** One picture, numbers only, ready to show others:
 
 ```bash
-npx --yes github:Mustafeez786/asked-vs-done receipt
+npx --yes asked-vs-done receipt
 ```
 
 <img src="docs/receipt.png" width="420" alt="A till receipt from an AI. Work handed over as finished: 49. It never looked: 16. It also said Perfect 88 times. No refunds.">
