@@ -54,7 +54,7 @@ export default {
 
     if (min) {
       const list = listUnder(data, has);
-      if (list === undefined || (typeof list !== "object" && typeof list !== "string")) {
+      if (!Array.isArray(list)) {
         return { ok: false, saw: `${at} opens, but there is no list to count for min ${min}` };
       }
       const n = list.length ?? 0;
