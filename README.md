@@ -93,7 +93,7 @@ No dependencies, no account, no server.
 
 ## It does not spend your AI credit
 
-The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx --yes asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines.
+The looking is done by plain code on your computer, not by a model. No command here calls an AI or needs a key. Your agent reads a few short lines at the start instead of going through old files to find out what is still open. `npx --yes asked-vs-done init --ci` adds a daily look that runs on GitHub's own machines. It turns red only when something that worked has stopped (`check --broke`), because a run that is red every day is not read. And if you ask for "everything" with a check that looks at one file, it tells you so.
 
 ## Works with the AI you have, and the next one
 
