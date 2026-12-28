@@ -63,3 +63,30 @@ test('feed without valid dates fails and unreachable server is blind', async () 
   assert.equal(blind.ok, false);
   assert.equal(blind.blind, true);
 });
+
+test('empty feed does not count a fresh channel date', async () => {
+  const recent = new Date().toUTCString();
+  await withServer(`<rss><channel><pubDate>${recent}</pubDate></channel></rss>`, async url => {
+    const res = await check.look({ at: url, newer: '7d' }, { span });
+    assert.equal(res.ok, false, res.saw);
+    assert.ok(!res.blind);
+  });
+});
+
+test('Atom prefers publication date over edit date', async () => {
+  const old = new Date(Date.now() - 20 * 86400e3).toISOString();
+  const recent = new Date().toISOString();
+  await withServer(`<feed><entry><updated>${recent}</updated><published>${old}</published></entry></feed>`, async url => {
+    const res = await check.look({ at: url, newer: '7d' }, { span });
+    assert.equal(res.ok, false, res.saw);
+  });
+});
+
+test('far-future dates are not evidence of a new publication', async () => {
+  const future = new Date(Date.now() + 10 * 86400e3).toISOString();
+  await withServer(`<feed><entry><published>${future}</published></entry></feed>`, async url => {
+    const res = await check.look({ at: url, newer: '7d' }, { span });
+    assert.equal(res.ok, false, res.saw);
+    assert.ok(!res.blind);
+  });
+});

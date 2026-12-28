@@ -3,14 +3,12 @@ function extractDates(xml) {
     ...[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(m => m[1]),
     ...[...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].map(m => m[1]),
   ];
-  const sources = blocks.length ? blocks : [xml];
   const timestamps = [];
-  for (const chunk of sources) {
-    for (const match of chunk.matchAll(/<(?:pubDate|published|updated|dc:date)\b[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/gi)) {
-      const raw = match[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-      const ms = Date.parse(raw);
-      if (Number.isFinite(ms)) timestamps.push(ms);
-    }
+  for (const chunk of blocks) {
+    const date = /<(pubDate|published|dc:date)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(chunk)
+      || /<(updated)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(chunk);
+    const ms = date ? Date.parse(date[2].replace(/<!\[CDATA\[|\]\]>/g, '').trim()) : NaN;
+    if (ms < Date.now() + 864e5) timestamps.push(ms); // one day of room for time zones
   }
   return timestamps;
 }
