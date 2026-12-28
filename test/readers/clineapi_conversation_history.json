@@ -31,13 +31,14 @@
   {
     "role": "assistant",
     "content": [
-      { "type": "text", "text": "The login is fixed, the tests pass." },
-      { "type": "tool_use", "name": "attempt_completion", "input": { "result": "done" } }
+      { "type": "tool_use", "name": "attempt_completion", "input": { "result": "The login is fixed, the tests pass." } }
     ]
   },
   {
     "role": "user",
-    "content": "<task>\nMake the button blue\n</task>"
+    "content": [
+      { "type": "tool_result", "tool_use_id": "3", "content": "<feedback>Make the button blue</feedback>" }
+    ]
   },
   {
     "role": "assistant",
