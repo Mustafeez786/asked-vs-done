@@ -23,6 +23,7 @@ Choose the check that would fail in the way this could really fail:
 | A daily report | the job ran | today's report is there and not empty |
 | A page on the site | the publish call returned OK | the live page, logged out, shows the heading |
 | A nightly backup | the backup script exists | a restore of yesterday's copy opens |
+| "Everything", "all", "every" | one of them is there | the count at the source equals the count that arrived |
 | A message to someone | the draft was written | it is in the sent thread, after their last one |
 
 No idea how to see it? Record it without a check. It shows as NO PROOF, which is the truth.
