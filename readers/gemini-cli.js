@@ -25,6 +25,7 @@ export default {
       let d;
       try { d = JSON.parse(line); } catch { continue; }
       if (!d || typeof d !== "object" || d.$set || d.$patch || d.$rewindTo) continue;
+      if (d.kind === "subagent") return []; // the AI asked here, not the person
       if (d.type === "user") {
         const text = textOf(d.content);
         if (text.trim()) out.push(user(text, d.timestamp));
@@ -34,7 +35,9 @@ export default {
       for (const call of Array.isArray(d.toolCalls) ? d.toolCalls : []) {
         const args = call?.args && typeof call.args === "object" ? call.args : {};
         const file = args.file_path || args.path || "";
-        if (EDIT.test(call?.name || "")) out.push(edits(file));
+        if (EDIT.test(call?.name || "")) {
+          if (!/^(cancelled|error)$/.test(call.status || "")) out.push(edits(file));
+        }
         else if (call?.name === "run_shell_command") out.push(runs(args.command || ""));
         else if (READ.test(call?.name || "")) out.push(looksAt(file));
       }
