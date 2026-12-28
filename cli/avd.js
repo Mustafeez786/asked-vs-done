@@ -56,6 +56,10 @@ const wholes = (d) => [...new Set(d.asks.filter((a) => a.of && a.state !== "drop
   return `${n === p.length ? "ALL SEEN  " : "NOT WHOLE "} ${w}: ${n} of ${p.length} seen working${n === p.length ? "" : ", left: " + p.filter((a) => a.state !== "works").map((a) => "#" + a.id).join(" ")}`; });
 const open = (d) => d.asks.filter((a) => !["works", "dropped"].includes(a.state)).sort((a, b) => a.asked.localeCompare(b.asked));
 const get = (d, id) => d.asks.find((a) => a.id === Number(String(id).replace("#", ""))) || die(`No ask #${id}`);
+// "Everything is backed up" with a check that looks at one file is green for the wrong reason. This only warns; the person decides.
+const WIDE = /\b(all|every|everything|each|always|both|sab|har|poora|todos?|toda|cada|alle[sn]?|jede[rsn]?|tous|toutes|chaque)\b|सब|सारा|सारे|सारी|हर|पूरा/i;
+export const narrow = (text, c) => { const p = c && WIDE.test(text) ? parseCheck(c) : null; if (!p) return "";
+  return p.type === "file" || p.type === "url" || p.type === "image" || (p.type === "files" && !p.min) ? "This asks for all of something, and the check looks at one thing. Count them: how many should there be, how many are there? (files: ... | min <n>, or cmd:)" : ""; };
 async function run(a) {
   if (!a.check) { a.state = "no-proof"; a.saw = "nobody said how to see it: avd prove " + a.id + ' "<check>"'; return a; }
   const r = await look(a.check), was = a.state === "blind" ? a.before : a.state;
@@ -132,7 +136,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes asked-vs-done check
+      - run: npx --yes asked-vs-done check --broke
 `;
 
 const RUN = "npx --yes asked-vs-done";
@@ -210,9 +214,9 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
     }
     if (opt.check !== undefined && !parseCheck(opt.check)) die(`Check not understood. Use ${Object.keys(CHECKS).map((k) => k + ":").join(", ")} (avd help)`);
     const d = load(), a = { id: Math.max(0, ...d.asks.map((x) => x.id)) + 1, text, asked: opt.date ? new Date(opt.date).toISOString() : now(), owner: opt.owner || null, check: opt.check || null, state: opt.check ? "new" : "no-proof" };
-    d.asks.push(a); save(d); console.log(line(a));
+    d.asks.push(a); save(d); console.log(line(a)); if (narrow(text, a.check)) console.log("\nNote: " + narrow(text, a.check));
   },
-  prove({ pos }) { const d = load(), a = get(d, pos[0]), c = pos.slice(1).join(" "); if (!parseCheck(c)) die("Check not understood (avd help)"); (a.checks ||= []).push({ at: now(), was: a.check }); a.check = c; a.state = "new"; save(d); console.log(line(a)); },
+  prove({ pos }) { const d = load(), a = get(d, pos[0]), c = pos.slice(1).join(" "); if (!parseCheck(c)) die("Check not understood (avd help)"); (a.checks ||= []).push({ at: now(), was: a.check }); a.check = c; a.state = "new"; save(d); console.log(line(a)); if (narrow(a.text, c)) console.log("\nNote: " + narrow(a.text, c)); },
   async done({ pos, opt }) { // an agent's claim: tested on the spot, and a false one is counted
     const d = load(), a = await run(get(d, pos[0])); if (a.state !== "works") { a.falseDone = (a.falseDone || 0) + 1; if (opt.by) (a.falseBy ||= {})[opt.by] = (a.falseBy?.[opt.by] || 0) + 1; }
     save(d); console.log(line(a)); if (a.state !== "works") { console.log("Not accepted: the check does not see it."); process.exitCode = 1; }
@@ -222,12 +226,13 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
     d.looked = now(); save(d); const o = open(d);
     if (opt.json) console.log(JSON.stringify({ asked: d.asks.length, open: o }, null, 2));
     else { const w = d.asks.filter((a) => a.state === "works").length; console.log(`Asked ${d.asks.filter((a) => a.state !== "dropped").length}, seen working ${w}, open ${o.length}${wholes(d).map((x) => "\n" + x).join("")}${o.length ? "\n\n" + o.map(line).join("\n") : ""}`); }
-    if (o.length) process.exitCode = 1;
+    // A run that is red every day is not read. --broke: red only when something that worked stopped working.
+    if (opt.broke ? o.some((a) => a.state === "broke") : o.length) process.exitCode = 1;
   },
   list({ opt }) { const d = load(), l = opt.all ? d.asks : open(d); console.log(l.length ? l.map(line).join("\n") : "Nothing open."); },
   drop({ pos, opt }) { if (typeof opt.why !== "string") die('avd drop <id> --why "<the user\'s reason>"'); const d = load(), a = get(d, pos[0]); a.state = "dropped"; a.why = opt.why; save(d); console.log(line(a)); },
   brief() { // for a session-start hook: silent when there is nothing to say
-    if (!existsSync(FILE)) return; const o = open(load()); if (!o.length) return;
+    if (!existsSync(FILE)) return; const d = load(), o = open(d), old = d.looked ? days(d.looked) : 0; if (old > 2) console.log(`Nobody has looked for ${old} days: run npx --yes asked-vs-done check before you trust the list.`); if (!o.length) return;
     console.log(`Asked but not seen working (${o.length}), oldest first. Do not call these done without running: npx --yes asked-vs-done check\n` + o.slice(0, 7).map((a) => `- #${a.id} ${a.text.slice(0, 110)} [${a.state}, ${days(a.asked)}d]`).join("\n") + (o.length > 7 ? `\n- ${o.length - 7} more: npx --yes asked-vs-done list` : ""));
   },
   museum({ opt }) { // what an AI called done, sent in by the people it happened to
@@ -244,7 +249,7 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
   avd init                                  list, instructions and skills in this project  (--ci: a daily look on GitHub)
   avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05)
   avd ask "<the whole>" --parts list.md     a list: every line is its own ask (- what => check), none can hide
-  avd check                                 look at the world; exit 1 while anything is open  (--json)
+  avd check                                 look at the world; exit 1 while anything is open  (--json; --broke: only when something that worked stopped)
   avd done <id> [--by <agent>]              an agent's claim, tested at once; false ones are counted
   avd list [--all]     avd prove <id> "<check>"     avd drop <id> --why "<reason>"     avd brief
   avd museum [--all]                        things an AI called done, and what would have caught them
