@@ -1,0 +1,50 @@
+[
+  {
+    "role": "user",
+    "content": "<task>\nFix the login\n</task>"
+  },
+  {
+    "role": "assistant",
+    "content": [
+      { "type": "text", "text": "I'll update the login check." },
+      { "type": "tool_use", "name": "replace_in_file", "input": { "path": "login.js", "diff": "..." } }
+    ]
+  },
+  {
+    "role": "user",
+    "content": [
+      { "type": "tool_result", "tool_use_id": "1", "content": "File edited" }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": [
+      { "type": "tool_use", "name": "execute_command", "input": { "command": "npm test" } }
+    ]
+  },
+  {
+    "role": "user",
+    "content": [
+      { "type": "tool_result", "tool_use_id": "2", "content": "3 passed" }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": [
+      { "type": "tool_use", "name": "attempt_completion", "input": { "result": "The login is fixed, the tests pass." } }
+    ]
+  },
+  {
+    "role": "user",
+    "content": [
+      { "type": "tool_result", "tool_use_id": "3", "content": "<feedback>Make the button blue</feedback>" }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": [
+      { "type": "tool_use", "name": "write_to_file", "input": { "path": "button.css", "content": "button { color: blue; }" } },
+      { "type": "text", "text": "The button is blue now." }
+    ]
+  }
+]
