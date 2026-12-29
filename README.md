@@ -120,6 +120,7 @@ Claude Code users can also take it as a plugin, which shows open asks at the sta
 | `files:docs \| min 3` | the folder is really filled |
 | `url:https://example.com/page \| contains Price` | the live page says it |
 | `cmd:npm test` | any command of yours exits 0 |
+| `same:data.db \| as backup/data.db` | the copy is really the same as the original |
 
 Need another way to look? [A check is one small file](checks).
 
