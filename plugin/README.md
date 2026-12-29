@@ -19,6 +19,7 @@ Use it before the first task of any project: an app, a website, videos, a shop, 
 - **one-look-recall**: a short card and only what is new, instead of reading everything again
 - **few-agents-many-checks**: what should be code, what needs an agent, and who checks
 - **backup-doctor**: be ready for the day the main AI is out of credit or down
+- **close-what-is-done**: put away the tabs, servers and files a finished job leaves behind
 - **learn-back**: turn a mistake into a check for the next project
 
 ## Try it

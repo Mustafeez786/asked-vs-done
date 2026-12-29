@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Close what is done</title>
+<style>
+:root{color-scheme:light dark}body{font:14px/1.45 system-ui;width:340px;margin:14px}h1{font-size:15px;margin:0 0 4px}h2{font-size:13px;margin:16px 0 4px}p{margin:0 0 8px}
+label{display:block;margin:8px 0}input[type=number]{width:64px}textarea{width:100%;box-sizing:border-box;font:inherit}ul{list-style:none;padding:0;margin:0;max-height:220px;overflow:auto}li{padding:5px 0;border-top:1px solid #8884}small{opacity:.75;display:block}
+</style>
+<h1>Close what is done</h1><p id="now"></p>
+<label><input type="checkbox" id="on"> Close tabs nobody uses</label>
+<label>after <input type="number" id="minutes" min="1" max="10080"> minutes</label>
+<label>and never longer than <input type="number" id="maxHours" min="0" max="8760"> hours (0 = no limit). This limit also closes pinned tabs, kept sites and half-written forms.</label>
+<label>Keep one tab open for these sites, one per line<textarea id="keepOne" rows="2" placeholder="mail.google.com"></textarea></label>
+<label>Never close these sites<textarea id="never" rows="2"></textarea></label>
+<h2>Left open on purpose</h2><ul id="keep"></ul>
+<h2>Closed (click to open again)</h2><ul id="log"></ul>
+<script type="module" src="popup.js"></script></html>
