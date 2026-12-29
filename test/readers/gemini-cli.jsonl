@@ -1,0 +1,7 @@
+{"sessionId":"sample-session","projectHash":"sample-project","startTime":"2026-12-01T10:00:00.000Z"}
+{"id":"1","timestamp":"2026-12-01T10:00:00.000Z","type":"user","content":"Fix the login"}
+{"id":"2","timestamp":"2026-12-01T10:00:05.000Z","type":"gemini","content":"I'll update the login check.","toolCalls":[{"id":"c1","name":"replace","args":{"file_path":"login.js"},"status":"success","timestamp":"2026-12-01T10:00:05.000Z"}]}
+{"id":"3","timestamp":"2026-12-01T10:00:08.000Z","type":"gemini","content":"","toolCalls":[{"id":"c2","name":"run_shell_command","args":{"command":"npm test"},"status":"success","timestamp":"2026-12-01T10:00:08.000Z"}]}
+{"id":"4","timestamp":"2026-12-01T10:00:10.000Z","type":"gemini","content":"The login is fixed, the tests pass."}
+{"id":"5","timestamp":"2026-12-01T10:01:00.000Z","type":"user","content":"Make the button blue"}
+{"id":"6","timestamp":"2026-12-01T10:01:04.000Z","type":"gemini","content":"The button is blue now.","toolCalls":[{"id":"c3","name":"write_file","args":{"file_path":"button.css","content":"button { color: blue; }"},"status":"success","timestamp":"2026-12-01T10:01:04.000Z"}]}
