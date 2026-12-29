@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Close what is done",
+  "version": "1.0.0",
+  "description": "Closes browser tabs nobody uses any more, such as the ones AI agents leave open. Keeps half-written forms. Sends nothing.",
+  "minimum_chrome_version": "121",
+  "permissions": ["tabs", "scripting", "storage", "alarms", "idle"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Close what is done", "default_popup": "popup.html" }
+}

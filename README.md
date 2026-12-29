@@ -119,6 +119,7 @@ Claude Code users can also take it as a plugin, which shows open asks at the sta
 | `file:report.md \| newer 1d \| contains Total` | the file exists, is not empty, is fresh, has the text |
 | `files:docs \| min 3` | the folder is really filled |
 | `url:https://example.com/page \| contains Price` | the live page says it |
+| `gone:tmp/draft.html`, `gone:port:3000` | a leftover file, folder or server is really away |
 | `cmd:npm test` | any command of yours exits 0 |
 
 Need another way to look? [A check is one small file](checks).
@@ -144,13 +145,18 @@ Those look at one task at the moment it ends, and you should use them too. This 
 | `one-look-recall` | a short card and only what is new, so agents stop re-reading |
 | `backup-doctor` | other models ready for the day the credit runs out |
 | `few-agents-many-checks` | what should be code, and who checks |
+| `close-what-is-done` | putting away the tabs, servers and files a finished job leaves behind |
 | `learn-back` | turning a mistake into a check the next project starts with |
 
 **Do they help?** In a [first small test](docs/skills-test) with three jobs: two about equal, one clear mistake avoided, 3 to 5% more tokens. One run each, so a hint and not a proof.
 
+## Tabs that agents leave open
+
+[A small Chrome extension](tab-closer) closes tabs nobody uses any more. It keeps half-written forms, shows what it closed, and sends nothing. It is separate: the command line tool does not install it.
+
 ## The lessons
 
-[Fourteen short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
+[Fifteen short pages](lessons) on what goes wrong when AI does the work: what was asked for, what goes wrong, why, what works, and the check that catches it. They come from daily use of AI agents and are written for any project.
 
 ## Did it find something?
 
@@ -184,7 +190,7 @@ If an agent team failed you in a way that is not listed, [send it](CONTRIBUTING.
 - A check is as good as you write it. `file:` proves a file is there, not that it is right.
 - An agent that can edit the ledger can weaken a check. Old checks are kept in the file, so a change shows in review.
 - `scan` sees whether something was looked at, not whether it was right. A one-line change nobody needs to test is counted too. "You had to say it again" knows English only.
-- The instructions and the names of twelve skills cost about 1,000 tokens at the start of each session. Delete the skills you do not use.
+- The instructions and the names of thirteen skills cost about 1,000 tokens at the start of each session. Delete the skills you do not use.
 - It finds what is missing. It does not do the work.
 
 An **Alam Lab** project: small open tools for people who build with AI. MIT licence.
