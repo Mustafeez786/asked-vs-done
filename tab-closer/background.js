@@ -35,6 +35,19 @@ async function form(tab) {
   return Promise.race([look, slow]);
 }
 
+// Some pages answer a close with "Leave site?" and then hang there. We have looked for unsaved text already, so the question is switched off first.
+const quiet = (id) => Promise.race([new Promise((r) => setTimeout(r, 3000)), chrome.scripting.executeScript({ target: { tabId: id, allFrames: true }, world: "MAIN", injectImmediately: true,
+  func: () => addEventListener("beforeunload", (e) => e.stopImmediatePropagation(), true) }).catch(() => {})]);
+const gone = (id) => chrome.tabs.get(id).then(() => false, () => true);
+async function close(id) {
+  await quiet(id);
+  for (let i = 0; i < 2; i++) {
+    await Promise.race([chrome.tabs.remove(id).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
+    if (await gone(id)) return true;
+  }
+  return false;
+}
+
 let busy = false;
 async function round() {
   if (busy) return; busy = true;
@@ -55,7 +68,8 @@ async function round() {
       const has = day ? false : await form(tab);
       if (has !== false) { keep.push({ title: tab.title, why: has ? "something is written in it" : "could not look inside" }); continue; }
       if (left === 1) { if (BLANK.test(tab.url)) continue; await chrome.tabs.create({}); left++; } // the browser itself stays open
-      await chrome.tabs.remove(id); left--;
+      if (!(await close(id))) { keep.push({ title: tab.title, why: "it would not close" }); continue; }
+      left--;
       if (!BLANK.test(tab.url)) closed.push({ at: now, title: tab.title, url: tab.url, why });
     }
     const { log = [] } = await chrome.storage.local.get("log");

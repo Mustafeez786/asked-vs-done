@@ -18,7 +18,10 @@ Once a minute it looks at all tabs:
 - a page in which something was typed or attached, also inside frames and web components
 - a page it could not look into: that is not the same as "nothing there"
 - pinned tabs, tabs that play sound, the tab you are looking at, sites under "never close"
+- a tab that already hangs at the question "Leave site?": nobody can look inside, so only the hard limit closes it
 - the last tab: a blank one takes its place, so the browser stays open
+
+Pages that ask "Leave site?" are a main reason why tabs pile up: a program closes the tab, the page asks, nobody answers. Here the question is switched off, after the look for unsaved text.
 
 The button shows what was closed, with a click to open it again, and what was left open and why. Closing a tab does not sign you out: the sign-in belongs to the browser.
 
