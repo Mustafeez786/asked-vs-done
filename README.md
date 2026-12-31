@@ -121,6 +121,7 @@ Claude Code users can also take it as a plugin, which shows open asks at the sta
 | `url:https://example.com/page \| contains Price` | the live page says it |
 | `gone:tmp/draft.html`, `gone:port:3000` | a leftover file, folder or server is really away |
 | `cmd:npm test` | any command of yours exits 0 |
+| `same:data.db \| as backup/data.db` | the copy is really the same as the original |
 
 Need another way to look? [A check is one small file](checks).
 
