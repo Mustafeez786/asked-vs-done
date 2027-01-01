@@ -50,7 +50,7 @@ export async function look(c, root = ROOT) {
   try { return await CHECKS[p.type].look(p, { root, span }); } catch (e) { return { ok: false, saw: String(e.cause?.code || e.message).slice(0, 160) }; }
 }
 
-const LABEL = { works: "WORKS     ", "not-done": "NOT DONE  ", broke: "BROKE     ", "no-proof": "NO PROOF  ", new: "UNCHECKED ", blind: "NOT SEEN  ", dropped: "DROPPED   " };
+const LABEL = { works: "WORKS     ", "not-done": "NOT DONE  ", broke: "BROKE     ", proving: "LIVE ONLY ", "no-proof": "NO PROOF  ", new: "UNCHECKED ", blind: "NOT SEEN  ", dropped: "DROPPED   " };
 const line = (a) => `${LABEL[a.state]} #${a.id} ${a.text}  (asked ${days(a.asked)}d ago${a.owner ? ", " + a.owner : ""})${a.saw ? "\n             saw: " + a.saw : ""}${a.falseDone ? `\n             said done ${a.falseDone}x when it was not` : ""}`;
 const wholes = (d) => [...new Set(d.asks.filter((a) => a.of && a.state !== "dropped").map((a) => a.of))].map((w) => { const p = d.asks.filter((a) => a.of === w && a.state !== "dropped"), n = p.filter((a) => a.state === "works").length;
   return `${n === p.length ? "ALL SEEN  " : "NOT WHOLE "} ${w}: ${n} of ${p.length} seen working${n === p.length ? "" : ", left: " + p.filter((a) => a.state !== "works").map((a) => "#" + a.id).join(" ")}`; });
@@ -65,6 +65,11 @@ async function run(a) {
   const r = await look(a.check), was = a.state === "blind" ? a.before : a.state;
   if (r.blind) { a.before = was; a.state = "blind"; a.saw = r.saw; return a; } delete a.before; // neither done nor broken: nobody could look
   a.state = r.ok ? "works" : ["works", "broke"].includes(was) ? "broke" : "not-done";
+  // --days 3: one green look right after the change proves little. It counts only after it was seen working on that many different days in a row of looks.
+  if (a.days > 1 && !(r.ok && was === "works")) {
+    const today = now().slice(0, 10); a.seenOn = r.ok ? [...new Set([...(a.seenOn || []), today])] : [];
+    if (r.ok && a.seenOn.length < a.days) { a.state = was === "broke" ? "broke" : "proving"; a.saw = `${r.saw} | seen working on ${a.seenOn.length} of ${a.days} days, still pending`; a.looked = now(); return a; }
+  }
   a.saw = r.saw; a.looked = now(); if (r.ok && !a.firstWorked) a.firstWorked = a.looked;
   return a;
 }
@@ -212,8 +217,8 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
       for (const [t, c] of parts) d.asks.push({ id: ++id, text: t, of: text, asked: at, owner: opt.owner || null, check: c || null, state: c ? "new" : "no-proof" });
       save(d); const none = parts.filter((x) => !x[1]).length; return console.log(`${text}: ${parts.length} parts written down, ${none} without a way to see them. Written down is not done: avd check`);
     }
-    if (opt.check !== undefined && !parseCheck(opt.check)) die(`Check not understood. Use ${Object.keys(CHECKS).map((k) => k + ":").join(", ")} (avd help)`);
-    const d = load(), a = { id: Math.max(0, ...d.asks.map((x) => x.id)) + 1, text, asked: opt.date ? new Date(opt.date).toISOString() : now(), owner: opt.owner || null, check: opt.check || null, state: opt.check ? "new" : "no-proof" };
+    if (opt.days !== undefined && !/^[1-9]\d?$/.test(opt.days)) die("--days 3: seen working on 3 different days before it counts"); if (opt.check !== undefined && !parseCheck(opt.check)) die(`Check not understood. Use ${Object.keys(CHECKS).map((k) => k + ":").join(", ")} (avd help)`);
+    const d = load(), a = { id: Math.max(0, ...d.asks.map((x) => x.id)) + 1, text, asked: opt.date ? new Date(opt.date).toISOString() : now(), owner: opt.owner || null, check: opt.check || null, ...(opt.days ? { days: Number(opt.days) } : {}), state: opt.check ? "new" : "no-proof" };
     d.asks.push(a); save(d); console.log(line(a)); if (narrow(text, a.check)) console.log("\nNote: " + narrow(text, a.check));
   },
   prove({ pos }) { const d = load(), a = get(d, pos[0]), c = pos.slice(1).join(" "); if (!parseCheck(c)) die("Check not understood (avd help)"); (a.checks ||= []).push({ at: now(), was: a.check }); a.check = c; a.state = "new"; save(d); console.log(line(a)); if (narrow(a.text, c)) console.log("\nNote: " + narrow(a.text, c)); },
@@ -247,7 +252,7 @@ Is one of them funny? It belongs in the Museum of Done:  https://github.com/Must
   avd scan [--days 30]                      your own history: how often was "done" said without looking
   avd receipt [--days 365]                  the same as a till receipt, a picture to show others
   avd init                                  list, instructions and skills in this project  (--ci: a daily look on GitHub)
-  avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05)
+  avd ask "<text>" --check "<check>"        record an ask  (--owner, --date 2026-12-05; --days 3: pending until seen working on 3 days)
   avd ask "<the whole>" --parts list.md     a list: every line is its own ask (- what => check), none can hide
   avd check                                 look at the world; exit 1 while anything is open  (--json; --broke: only when something that worked stopped)
   avd done <id> [--by <agent>]              an agent's claim, tested at once; false ones are counted

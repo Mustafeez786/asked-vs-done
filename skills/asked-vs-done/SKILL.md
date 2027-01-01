@@ -34,6 +34,13 @@ Writing them down is not doing them. Put one per line in a file as `- what => ch
 ## Before you say "done"
 Run `npx --yes asked-vs-done done <id> --by <your name>`. If it is not accepted, say what the check saw and carry on working.
 
+## Live is not proven
+A change that was deployed and passed its tests is LIVE. It is still pending until it has done its job for real people.
+- Before it goes live, replay one real day through it: what would the user have seen this morning, after what happened last night? Use yesterday's true data, not an example you made up.
+- Record it with `--days 3`. It stays LIVE ONLY until it was seen working on three different days; one bad look starts the count again.
+- When you report, say which of the three it is: asked, live, proven. Never call the second one done.
+- A list of open things is compared with what was finished since it was written, every time before it is shown.
+
 ## When the user says "we already discussed this"
 They are usually right. Do an audit:
 1. Collect their asks from the instructions, notes, plans and past chats. Merge repeats.
